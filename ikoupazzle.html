@@ -7,9 +7,13 @@
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: すっきり見やすい丸文字フォント -->
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
   <style>
-    body {
+    html, body {
+      height: 100dvh;
+      overflow: hidden;
+      margin: 0;
+      padding: 0;
       font-family: 'Fredoka', 'Zen Maru Gothic', sans-serif;
       touch-action: none;
       user-select: none;
@@ -37,7 +41,7 @@
       top: 0;
     }
     .game-btn:active:not(:disabled) {
-      top: 4px;
+      top: 3px;
       box-shadow: 0 0px 0 transparent !important;
       transform: scale(0.98);
     }
@@ -54,7 +58,7 @@
       touch-action: none;
     }
     .term-block:hover {
-      transform: translateY(-3px) scale(1.03);
+      transform: translateY(-2px) scale(1.03);
     }
     .term-block.dragging-origin {
       opacity: 0.24;
@@ -66,8 +70,8 @@
       position: fixed;
       z-index: 60;
       pointer-events: none;
-      transform: translate(-50%, -50%) scale(1.1) rotate(-2deg);
-      box-shadow: 0 18px 34px -6px rgba(15, 23, 42, 0.28);
+      transform: translate(-50%, -50%) scale(1.08) rotate(-2deg);
+      box-shadow: 0 16px 32px -6px rgba(15, 23, 42, 0.28);
       transition: background-color 0.12s ease, border-color 0.12s ease;
     }
 
@@ -76,7 +80,7 @@
       background-color: rgba(224, 242, 254, 0.88) !important;
       border-color: #0284c7 !important;
       border-style: dashed !important;
-      box-shadow: inset 0 0 0 3px rgba(2, 132, 199, 0.25), 0 0 22px rgba(56, 189, 248, 0.35);
+      box-shadow: inset 0 0 0 3px rgba(2, 132, 199, 0.25), 0 0 20px rgba(56, 189, 248, 0.35);
     }
 
     /* 完成確認中の輝き演出（650msラグ中の強調） */
@@ -89,26 +93,26 @@
     /* アニメーション群 */
     @keyframes solvedGlow {
       0% { transform: scale(1); }
-      100% { transform: scale(1.07); }
+      100% { transform: scale(1.06); }
     }
     @keyframes popIn {
       0% { transform: scale(0.45); opacity: 0; }
-      70% { transform: scale(1.12); opacity: 1; }
+      70% { transform: scale(1.1); opacity: 1; }
       100% { transform: scale(1); opacity: 1; }
     }
     @keyframes combinePulse {
       0% { transform: scale(1); }
-      40% { transform: scale(1.2); filter: brightness(1.06); }
+      40% { transform: scale(1.18); filter: brightness(1.06); }
       100% { transform: scale(1); }
     }
     @keyframes cutInZoom {
       0% { transform: scale(0.45); opacity: 0; }
-      35% { transform: scale(1.07); opacity: 1; }
+      35% { transform: scale(1.06); opacity: 1; }
       100% { transform: scale(1); opacity: 1; }
     }
     @keyframes pulseGold {
       0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.75); }
-      50% { transform: scale(1.05); box-shadow: 0 0 22px 6px rgba(245, 158, 11, 0.45); }
+      50% { transform: scale(1.05); box-shadow: 0 0 20px 5px rgba(245, 158, 11, 0.45); }
     }
 
     .anim-pop-in { animation: popIn 0.26s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
@@ -121,74 +125,74 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col justify-between text-slate-800 overflow-hidden">
+<body class="text-slate-800">
 
   <!-- 紙吹雪エフェクト用キャンバス -->
   <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50 hidden"></canvas>
 
   <!-- ==================== 画面1: タイトル画面 ==================== -->
-  <div id="title-screen" class="flex-1 w-full max-w-2xl mx-auto px-4 py-5 sm:py-8 flex flex-col justify-center overflow-y-auto">
-    <div class="bg-white rounded-[2rem] shadow-2xl border-4 border-sky-100 p-5 sm:p-8 relative">
+  <div id="title-screen" class="h-[100dvh] w-full max-w-2xl mx-auto px-3 py-2 sm:px-5 sm:py-5 flex flex-col justify-center overflow-y-auto">
+    <div class="bg-white rounded-3xl sm:rounded-[2rem] shadow-2xl border-4 border-sky-100 p-4 sm:p-7 relative my-auto">
 
       <!-- ミュート切替ボタン -->
-      <button type="button" id="btn-mute-title" class="mute-toggle-btn absolute right-4 top-4 sm:right-6 sm:top-6 text-sm font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 px-3.5 py-2 rounded-2xl border-2 border-slate-200 transition flex items-center gap-1.5 shadow-xs" title="効果音 ON/OFF">
-        <span class="mute-icon text-lg">🔊</span>
+      <button type="button" id="btn-mute-title" class="mute-toggle-btn absolute right-3 top-3 sm:right-5 sm:top-5 text-xs sm:text-sm font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-2xl border-2 border-slate-200 transition flex items-center gap-1 shadow-xs" title="効果音 ON/OFF">
+        <span class="mute-icon text-base sm:text-lg">🔊</span>
         <span class="mute-label">ON</span>
       </button>
 
       <!-- タイトルロゴ -->
-      <div class="text-center mb-6 sm:mb-7 pt-2">
-        <div class="inline-flex items-center gap-1.5 bg-gradient-to-r from-sky-500 to-amber-500 text-white text-xs sm:text-sm font-bold px-4 py-1 rounded-full mb-2.5 shadow-sm tracking-wider">
+      <div class="text-center mb-4 sm:mb-6 pt-1">
+        <div class="inline-flex items-center gap-1.5 bg-gradient-to-r from-sky-500 to-amber-500 text-white text-[11px] sm:text-xs font-bold px-3.5 py-0.5 rounded-full mb-1.5 shadow-sm tracking-wider">
           <span>✨</span>
           <span>中1数学 感覚パズル</span>
         </div>
-        <h1 class="text-2xl sm:text-4xl font-bold text-slate-800 tracking-tight leading-tight mb-2">
+        <h1 class="text-xl sm:text-4xl font-bold text-slate-800 tracking-tight leading-tight mb-1">
           1次方程式マスター！<span class="text-sky-600">移項パズル</span>
         </h1>
-        <p class="text-xs sm:text-sm text-slate-500 font-bold">
+        <p class="text-[11px] sm:text-sm text-slate-500 font-bold">
           項ブロックを「＝」の反対側へドラッグして、移項と文字式の計算をマスターしよう！
         </p>
       </div>
 
       <!-- STEP 1: 難易度選択 -->
-      <div class="mb-6">
-        <div class="flex items-center justify-between mb-2.5 px-1">
-          <span class="text-sm sm:text-base font-bold text-slate-700 flex items-center gap-2">
-            <span class="w-6 h-6 rounded-full bg-sky-600 text-white text-xs font-bold flex items-center justify-center shadow-xs">1</span>
+      <div class="mb-4 sm:mb-5">
+        <div class="flex items-center justify-between mb-1.5 px-1">
+          <span class="text-xs sm:text-base font-bold text-slate-700 flex items-center gap-1.5">
+            <span class="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-sky-600 text-white text-[11px] sm:text-xs font-bold flex items-center justify-center shadow-xs">1</span>
             レベルを選ぶ
           </span>
-          <button type="button" id="btn-open-reset" class="text-xs font-bold text-slate-400 hover:text-rose-500 underline transition">
+          <button type="button" id="btn-open-reset" class="text-[11px] sm:text-xs font-bold text-slate-400 hover:text-rose-500 underline transition">
             ベスト記録リセット
           </button>
         </div>
 
-        <div class="grid grid-cols-3 gap-2.5 sm:gap-3.5">
+        <div class="grid grid-cols-3 gap-2 sm:gap-3">
           <!-- 初級 -->
-          <button type="button" data-diff="beginner" class="diff-card p-3 sm:p-4 rounded-2xl border-3 transition-all border-sky-500 bg-sky-50 shadow-md text-center flex flex-col items-center justify-between">
-            <span class="diff-title text-lg sm:text-2xl font-bold text-sky-700 mb-0.5">初級</span>
-            <span class="text-[11px] sm:text-xs font-bold text-slate-500 mb-2">基本の移項と割り算</span>
-            <div class="w-full pt-1.5 border-t border-sky-200/80">
-              <div class="text-[10px] font-bold text-amber-600 mb-0.5">BEST</div>
+          <button type="button" data-diff="beginner" class="diff-card p-2.5 sm:p-3.5 rounded-2xl border-3 transition-all border-sky-500 bg-sky-50 shadow-md text-center flex flex-col items-center justify-between">
+            <span class="diff-title text-base sm:text-2xl font-bold text-sky-700 mb-0.5">初級</span>
+            <span class="text-[10px] sm:text-xs font-bold text-slate-500 mb-1.5">基本の移項と割り算</span>
+            <div class="w-full pt-1 border-t border-sky-200/80">
+              <div class="text-[9px] sm:text-[10px] font-bold text-amber-600">BEST</div>
               <div id="best-time-beginner" class="math-font text-xs sm:text-base text-slate-800">--.- 秒</div>
             </div>
           </button>
 
           <!-- 中級 -->
-          <button type="button" data-diff="intermediate" class="diff-card p-3 sm:p-4 rounded-2xl border-2 transition-all border-slate-200 bg-white hover:border-sky-300 text-center flex flex-col items-center justify-between">
-            <span class="diff-title text-lg sm:text-2xl font-bold text-slate-800 mb-0.5">中級</span>
-            <span class="text-[11px] sm:text-xs font-bold text-slate-500 mb-2">両辺に文字と数</span>
-            <div class="w-full pt-1.5 border-t border-slate-100">
-              <div class="text-[10px] font-bold text-amber-600 mb-0.5">BEST</div>
+          <button type="button" data-diff="intermediate" class="diff-card p-2.5 sm:p-3.5 rounded-2xl border-2 transition-all border-slate-200 bg-white hover:border-sky-300 text-center flex flex-col items-center justify-between">
+            <span class="diff-title text-base sm:text-2xl font-bold text-slate-800 mb-0.5">中級</span>
+            <span class="text-[10px] sm:text-xs font-bold text-slate-500 mb-1.5">両辺に文字と数</span>
+            <div class="w-full pt-1 border-t border-slate-100">
+              <div class="text-[9px] sm:text-[10px] font-bold text-amber-600">BEST</div>
               <div id="best-time-intermediate" class="math-font text-xs sm:text-base text-slate-800">--.- 秒</div>
             </div>
           </button>
 
           <!-- 上級 -->
-          <button type="button" data-diff="advanced" class="diff-card p-3 sm:p-4 rounded-2xl border-2 transition-all border-slate-200 bg-white hover:border-sky-300 text-center flex flex-col items-center justify-between">
-            <span class="diff-title text-lg sm:text-2xl font-bold text-slate-800 mb-0.5">上級</span>
-            <span class="text-[11px] sm:text-xs font-bold text-slate-500 mb-2">負の数・逆向き式</span>
-            <div class="w-full pt-1.5 border-t border-slate-100">
-              <div class="text-[10px] font-bold text-amber-600 mb-0.5">BEST</div>
+          <button type="button" data-diff="advanced" class="diff-card p-2.5 sm:p-3.5 rounded-2xl border-2 transition-all border-slate-200 bg-white hover:border-sky-300 text-center flex flex-col items-center justify-between">
+            <span class="diff-title text-base sm:text-2xl font-bold text-slate-800 mb-0.5">上級</span>
+            <span class="text-[10px] sm:text-xs font-bold text-slate-500 mb-1.5">負の数・逆向き式</span>
+            <div class="w-full pt-1 border-t border-slate-100">
+              <div class="text-[9px] sm:text-[10px] font-bold text-amber-600">BEST</div>
               <div id="best-time-advanced" class="math-font text-xs sm:text-base text-slate-800">--.- 秒</div>
             </div>
           </button>
@@ -197,38 +201,38 @@
 
       <!-- STEP 2: モード選択ボタン -->
       <div>
-        <div class="mb-2.5 px-1">
-          <span class="text-sm sm:text-base font-bold text-slate-700 flex items-center gap-2">
-            <span class="w-6 h-6 rounded-full bg-sky-600 text-white text-xs font-bold flex items-center justify-center shadow-xs">2</span>
+        <div class="mb-1.5 px-1">
+          <span class="text-xs sm:text-base font-bold text-slate-700 flex items-center gap-1.5">
+            <span class="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-sky-600 text-white text-[11px] sm:text-xs font-bold flex items-center justify-center shadow-xs">2</span>
             モードを選んでスタート！（全10問）
           </span>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3.5">
           <!-- 練習モード -->
-          <button type="button" id="btn-start-practice" class="game-btn bg-gradient-to-br from-emerald-500 to-teal-600 hover:brightness-105 text-white p-4 sm:p-5 rounded-3xl shadow-[0_5px_0_#0f766e] text-left flex flex-col justify-between">
-            <div class="flex items-center justify-between mb-1.5">
-              <span class="text-lg sm:text-xl font-bold flex items-center gap-2">
+          <button type="button" id="btn-start-practice" class="game-btn bg-gradient-to-br from-emerald-500 to-teal-600 hover:brightness-105 text-white p-3.5 sm:p-4 rounded-2xl sm:rounded-3xl shadow-[0_4px_0_#0f766e] text-left flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-base sm:text-xl font-bold flex items-center gap-1.5">
                 <span>📘</span>
                 <span>練習モード</span>
               </span>
-              <span class="math-font bg-white/25 text-white text-xs px-2.5 py-0.5 rounded-full">全10問</span>
+              <span class="math-font bg-white/25 text-white text-[11px] sm:text-xs px-2.5 py-0.5 rounded-full">全10問</span>
             </div>
-            <p class="text-xs sm:text-sm text-emerald-50 font-bold leading-snug">
+            <p class="text-[11px] sm:text-xs text-emerald-50 font-bold leading-snug">
               時間制限なし！ヒントを見ながらじっくり10問クリアしよう。
             </p>
           </button>
 
           <!-- タイムアタックモード -->
-          <button type="button" id="btn-start-timeattack" class="game-btn bg-gradient-to-br from-rose-500 to-orange-500 hover:brightness-105 text-white p-4 sm:p-5 rounded-3xl shadow-[0_5px_0_#be123c] text-left flex flex-col justify-between">
-            <div class="flex items-center justify-between mb-1.5">
-              <span class="text-lg sm:text-xl font-bold flex items-center gap-2">
+          <button type="button" id="btn-start-timeattack" class="game-btn bg-gradient-to-br from-rose-500 to-orange-500 hover:brightness-105 text-white p-3.5 sm:p-4 rounded-2xl sm:rounded-3xl shadow-[0_4px_0_#be123c] text-left flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-base sm:text-xl font-bold flex items-center gap-1.5">
                 <span>⏱️</span>
                 <span>タイムアタック</span>
               </span>
-              <span class="math-font bg-white/25 text-white text-xs px-2.5 py-0.5 rounded-full">全10問</span>
+              <span class="math-font bg-white/25 text-white text-[11px] sm:text-xs px-2.5 py-0.5 rounded-full">全10問</span>
             </div>
-            <p class="text-xs sm:text-sm text-rose-50 font-bold leading-snug">
+            <p class="text-[11px] sm:text-xs text-rose-50 font-bold leading-snug">
               10問連続クリアまでのスピード勝負！自己ベスト更新を目指そう！
             </p>
           </button>
@@ -238,19 +242,19 @@
     </div>
   </div>
 
-  <!-- ==================== 画面2: ゲームプレイ画面 ==================== -->
-  <div id="game-screen" class="hidden flex-1 flex flex-col justify-between relative">
+  <!-- ==================== 画面2: ゲームプレイ画面（100dvh全画面フィット） ==================== -->
+  <div id="game-screen" class="hidden h-[100dvh] w-full flex flex-col justify-between overflow-hidden relative">
 
     <!-- 1問クリアカットインオーバーレイ（x = ○ 確認ラグ後に表示） -->
     <div id="step-clear-overlay" class="hidden fixed inset-0 bg-slate-900/45 backdrop-blur-xs flex flex-col items-center justify-center p-4 z-40 cursor-pointer">
-      <div class="anim-cut-in bg-white border-4 border-emerald-400 rounded-[2rem] shadow-2xl px-7 py-6 sm:px-12 sm:py-8 flex flex-col items-center text-center max-w-md w-full">
-        <span class="math-font bg-emerald-500 text-white text-xs sm:text-sm px-4 py-1 rounded-full mb-2 shadow">
+      <div class="anim-cut-in bg-white border-4 border-emerald-400 rounded-[2rem] shadow-2xl px-6 py-5 sm:px-10 sm:py-7 flex flex-col items-center text-center max-w-sm w-full">
+        <span class="math-font bg-emerald-500 text-white text-xs sm:text-sm px-4 py-0.5 rounded-full mb-1.5 shadow">
           CLEAR!
         </span>
-        <h2 class="text-4xl sm:text-5xl font-bold text-emerald-600 tracking-tight mb-3">
+        <h2 class="text-3xl sm:text-5xl font-bold text-emerald-600 tracking-tight mb-2.5">
           正解！
         </h2>
-        <p id="step-clear-answer" class="math-font text-2xl sm:text-4xl text-slate-800 bg-amber-100 px-6 py-3 rounded-2xl border-2 border-amber-300 shadow-xs mb-3">
+        <p id="step-clear-answer" class="math-font text-2xl sm:text-4xl text-slate-800 bg-amber-100 px-5 py-2.5 rounded-2xl border-2 border-amber-300 shadow-xs mb-2.5">
           x = 5
         </p>
         <p id="step-clear-next-hint" class="text-xs sm:text-sm font-bold text-slate-400">
@@ -259,168 +263,164 @@
       </div>
     </div>
 
-    <!-- 上部ヘッダー・ステータス＆数式表示エリア -->
-    <header class="w-full max-w-4xl mx-auto pt-3 px-3 sm:pt-4 sm:px-6">
-      <div class="flex items-center justify-between gap-2 mb-2">
-        <div class="flex items-center gap-1.5 sm:gap-2">
-          <button type="button" id="btn-back-title" class="bg-white hover:bg-slate-100 text-slate-700 border-2 border-slate-200 text-xs sm:text-sm font-bold px-3 py-1.5 rounded-2xl shadow-xs transition flex items-center gap-1">
+    <!-- 上部ヘッダー・ステータス＆数式表示エリア（shrink-0 でコンパクト固定） -->
+    <header class="shrink-0 w-full max-w-4xl mx-auto pt-2 px-2.5 sm:pt-3 sm:px-5">
+      <div class="flex items-center justify-between gap-1.5 mb-1.5">
+        <div class="flex items-center gap-1 sm:gap-1.5">
+          <button type="button" id="btn-back-title" class="bg-white hover:bg-slate-100 text-slate-700 border-2 border-slate-200 text-xs font-bold px-2.5 py-1 rounded-xl shadow-xs transition flex items-center gap-1">
             <span>◀ 戻る</span>
           </button>
-          <span id="game-mode-badge" class="bg-emerald-600 text-white text-xs sm:text-sm font-bold px-3 py-1 rounded-2xl shadow-xs">
-            📘 練習モード
+          <span id="game-mode-badge" class="bg-emerald-600 text-white text-xs font-bold px-2.5 py-1 rounded-xl shadow-xs">
+            📘 練習
           </span>
-          <span id="game-diff-badge" class="bg-sky-100 text-sky-700 text-xs sm:text-sm font-bold px-2.5 py-1 rounded-2xl">
+          <span id="game-diff-badge" class="bg-sky-100 text-sky-700 text-xs font-bold px-2 py-1 rounded-xl">
             初級
           </span>
-          <button type="button" id="btn-mute-game" class="mute-toggle-btn bg-white hover:bg-slate-100 text-slate-700 border-2 border-slate-200 text-sm font-bold px-2.5 py-1 rounded-2xl shadow-xs transition" title="効果音 ON/OFF">
+          <button type="button" id="btn-mute-game" class="mute-toggle-btn bg-white hover:bg-slate-100 text-slate-700 border-2 border-slate-200 text-xs font-bold px-2 py-1 rounded-xl shadow-xs transition" title="効果音 ON/OFF">
             <span class="mute-icon">🔊</span>
           </button>
         </div>
 
         <!-- 進捗＆タイマー -->
-        <div class="flex items-center gap-2 sm:gap-3">
-          <div id="timer-box" class="hidden bg-slate-800 text-amber-300 px-3.5 py-1 rounded-2xl shadow-xs flex items-center gap-1.5">
-            <span class="text-sm">⏱️</span>
-            <span id="timer-display" class="math-font text-base sm:text-xl">0.0</span>
-            <span class="text-xs text-slate-300 font-bold">秒</span>
+        <div class="flex items-center gap-1.5 sm:gap-2.5">
+          <div id="timer-box" class="hidden bg-slate-800 text-amber-300 px-2.5 py-0.5 rounded-xl shadow-xs flex items-center gap-1">
+            <span class="text-xs">⏱️</span>
+            <span id="timer-display" class="math-font text-sm sm:text-lg">0.0</span>
+            <span class="text-[10px] text-slate-300 font-bold">秒</span>
           </div>
 
-          <div class="bg-white border-2 border-slate-200 px-3 py-1 rounded-2xl shadow-xs text-xs sm:text-sm font-bold text-slate-700">
-            <span id="question-number" class="math-font text-sky-600 text-lg sm:text-xl">1</span> / <span class="math-font">10</span> 問
+          <div class="bg-white border-2 border-slate-200 px-2.5 py-0.5 rounded-xl shadow-xs text-xs font-bold text-slate-700">
+            <span id="question-number" class="math-font text-sky-600 text-base sm:text-lg">1</span> / <span class="math-font">10</span> 問
           </div>
         </div>
       </div>
 
       <!-- 10問プログレスバー -->
-      <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden mb-2.5 shadow-inner">
+      <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden mb-1.5 shadow-inner">
         <div id="progress-bar" class="h-full bg-gradient-to-r from-sky-500 via-teal-400 to-emerald-400 transition-all duration-300" style="width: 0%;"></div>
       </div>
 
       <!-- 問題と現在の方程式ボード -->
-      <div class="bg-white rounded-2xl shadow-sm border-2 border-slate-200 p-3 sm:p-4 relative overflow-hidden">
-        <div class="flex items-center justify-between text-xs font-bold text-slate-400 mb-0.5">
+      <div class="bg-white rounded-2xl shadow-sm border-2 border-slate-200 px-3 py-2 sm:px-4 sm:py-2.5 relative overflow-hidden">
+        <div class="flex items-center justify-between text-[11px] sm:text-xs font-bold text-slate-400">
           <span>問題：<span id="problem-prompt-display" class="math-font text-slate-600">x + 4 = 9</span></span>
-          <span>目標：x ＝ 数 の形にしよう！</span>
+          <span>目標：x ＝ 数</span>
         </div>
 
-        <div class="flex items-center justify-center py-1 sm:py-1.5">
-          <div id="equation-display" class="math-font text-3xl sm:text-5xl text-slate-800 tracking-wider">
+        <div class="flex items-center justify-center py-0.5">
+          <div id="equation-display" class="math-font text-2xl sm:text-4xl text-slate-800 tracking-wider">
             x + 4 = 9
           </div>
         </div>
 
         <!-- ガイダンスメッセージバー -->
-        <div id="message-bar" class="mt-1 text-center text-xs sm:text-sm font-bold py-1.5 px-3 rounded-xl bg-sky-50 text-sky-800 border border-sky-100 transition-all duration-200">
+        <div id="message-bar" class="mt-0.5 text-center text-[11px] sm:text-xs font-bold py-1 px-2.5 rounded-xl bg-sky-50 text-sky-800 border border-sky-100 truncate">
           ブロックをつかんで「＝」の反対側へドラッグすると移項できるよ！
         </div>
       </div>
     </header>
 
-    <!-- 中央ステージ（ドラッグ＆ドロップ天秤エリア） -->
-    <main class="flex-1 w-full max-w-4xl mx-auto px-3 sm:px-6 py-2 flex flex-col justify-center">
+    <!-- 中央ステージ（flex-1 min-h-0 で画面高さに応じて自動伸縮） -->
+    <main class="flex-1 min-h-0 w-full max-w-4xl mx-auto px-2.5 sm:px-5 py-1.5 flex flex-col justify-center">
       
       <!-- 凡例＆操作ヒント -->
-      <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-5 mb-2 text-xs font-bold text-slate-600">
-        <div class="flex items-center gap-1.5">
-          <span class="w-3.5 h-3.5 rounded bg-[#bae6fd] border border-[#0284c7] inline-block"></span>
-          <span>文字の項（xの仲間）</span>
+      <div class="shrink-0 flex flex-wrap items-center justify-center gap-2 sm:gap-4 mb-1.5 text-[11px] sm:text-xs font-bold text-slate-600">
+        <div class="flex items-center gap-1">
+          <span class="w-3 h-3 rounded bg-[#bae6fd] border border-[#0284c7] inline-block"></span>
+          <span>文字の項</span>
         </div>
-        <div class="flex items-center gap-1.5">
-          <span class="w-3.5 h-3.5 rounded bg-[#fde68a] border border-[#d97706] inline-block"></span>
-          <span>数の項（定数項）</span>
+        <div class="flex items-center gap-1">
+          <span class="w-3 h-3 rounded bg-[#fde68a] border border-[#d97706] inline-block"></span>
+          <span>数の項</span>
         </div>
-        <div class="text-sky-700 bg-sky-100/80 px-2.5 py-0.5 rounded-full">
-          👆 ドラッグで「＝」の反対へ移動！
+        <div class="text-sky-700 bg-sky-100/80 px-2 py-0.5 rounded-full">
+          👆 ドラッグで「＝」の反対へ移項！
         </div>
       </div>
 
       <!-- 天秤ステージ -->
-      <div id="stage-container" class="relative bg-white rounded-[2rem] border-2 border-slate-200 shadow-lg p-3 sm:p-5 flex flex-col justify-between min-h-[225px] sm:min-h-[275px]">
+      <div id="stage-container" class="flex-1 min-h-0 relative bg-white rounded-3xl border-2 border-slate-200 shadow-md p-2.5 sm:p-4 flex flex-col justify-between">
         
-        <div class="flex-1 grid grid-cols-11 gap-2 sm:gap-3 items-stretch">
+        <div class="flex-1 min-h-0 grid grid-cols-11 gap-1.5 sm:gap-3 items-stretch">
           
           <!-- 左辺ドロップゾーン -->
-          <div id="left-zone" class="col-span-5 flex flex-col">
-            <div class="flex items-center justify-between bg-slate-100 px-3 py-1 rounded-xl mb-1.5">
-              <span class="text-xs sm:text-sm font-bold text-slate-500">左辺</span>
-              <span id="left-drop-badge" class="hidden text-[11px] font-bold bg-sky-600 text-white px-2 py-0.5 rounded-full animate-bounce">
+          <div id="left-zone" class="col-span-5 flex flex-col min-h-0">
+            <div class="shrink-0 flex items-center justify-between bg-slate-100 px-2.5 py-0.5 sm:py-1 rounded-xl mb-1">
+              <span class="text-xs font-bold text-slate-500">左辺</span>
+              <span id="left-drop-badge" class="hidden text-[10px] sm:text-[11px] font-bold bg-sky-600 text-white px-2 py-0.5 rounded-full animate-bounce">
                 符号が反転！
               </span>
             </div>
-            <div id="left-pan" class="flex-1 bg-slate-50 border-2 border-dashed border-slate-300 rounded-2xl p-2 sm:p-3 flex flex-wrap content-center justify-center gap-2 sm:gap-3 min-h-[135px] transition-all duration-150">
+            <div id="left-pan" class="flex-1 min-h-0 bg-slate-50 border-2 border-dashed border-slate-300 rounded-2xl p-1.5 sm:p-2.5 flex flex-wrap content-center justify-center gap-1.5 sm:gap-2.5 transition-all duration-150 overflow-y-auto">
             </div>
-            <div class="h-2.5 bg-slate-400 rounded-full mx-3 mt-1.5"></div>
+            <div class="shrink-0 h-2 bg-slate-400 rounded-full mx-2 sm:mx-3 mt-1"></div>
           </div>
 
           <!-- 中央イコール -->
           <div class="col-span-1 flex flex-col items-center justify-center relative">
-            <div class="math-font w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-sky-600 text-white flex items-center justify-center text-2xl sm:text-3xl shadow-md z-10 border-4 border-white">
+            <div class="math-font w-8 h-8 sm:w-11 sm:h-11 rounded-full bg-sky-600 text-white flex items-center justify-center text-lg sm:text-2xl shadow-md z-10 border-2 sm:border-4 border-white">
               ＝
             </div>
-            <div class="w-2 sm:w-2.5 flex-1 balance-pillar rounded-full -mt-2 opacity-40"></div>
+            <div class="w-1.5 sm:w-2 flex-1 balance-pillar rounded-full -mt-1 opacity-40"></div>
           </div>
 
           <!-- 右辺ドロップゾーン -->
-          <div id="right-zone" class="col-span-5 flex flex-col">
-            <div class="flex items-center justify-between bg-slate-100 px-3 py-1 rounded-xl mb-1.5">
-              <span class="text-xs sm:text-sm font-bold text-slate-500">右辺</span>
-              <span id="right-drop-badge" class="hidden text-[11px] font-bold bg-sky-600 text-white px-2 py-0.5 rounded-full animate-bounce">
+          <div id="right-zone" class="col-span-5 flex flex-col min-h-0">
+            <div class="shrink-0 flex items-center justify-between bg-slate-100 px-2.5 py-0.5 sm:py-1 rounded-xl mb-1">
+              <span class="text-xs font-bold text-slate-500">右辺</span>
+              <span id="right-drop-badge" class="hidden text-[10px] sm:text-[11px] font-bold bg-sky-600 text-white px-2 py-0.5 rounded-full animate-bounce">
                 符号が反転！
               </span>
             </div>
-            <div id="right-pan" class="flex-1 bg-slate-50 border-2 border-dashed border-slate-300 rounded-2xl p-2 sm:p-3 flex flex-wrap content-center justify-center gap-2 sm:gap-3 min-h-[135px] transition-all duration-150">
+            <div id="right-pan" class="flex-1 min-h-0 bg-slate-50 border-2 border-dashed border-slate-300 rounded-2xl p-1.5 sm:p-2.5 flex flex-wrap content-center justify-center gap-1.5 sm:gap-2.5 transition-all duration-150 overflow-y-auto">
             </div>
-            <div class="h-2.5 bg-slate-400 rounded-full mx-3 mt-1.5"></div>
+            <div class="shrink-0 h-2 bg-slate-400 rounded-full mx-2 sm:mx-3 mt-1"></div>
           </div>
 
         </div>
 
         <!-- 土台ビジュアル -->
-        <div class="mt-2 flex flex-col items-center">
-          <div class="w-3/4 h-2 bg-slate-300 rounded-full"></div>
-          <div class="w-24 h-3 bg-slate-400 rounded-t-xl mt-0.5"></div>
+        <div class="shrink-0 mt-1.5 flex flex-col items-center">
+          <div class="w-3/4 h-1.5 bg-slate-300 rounded-full"></div>
+          <div class="w-20 h-2 bg-slate-400 rounded-t-xl mt-0.5"></div>
         </div>
 
       </div>
     </main>
 
-    <!-- 下部コントロール（ボタンは「計算してまとめる」と「係数で割る」の2つだけ！） -->
-    <footer class="w-full max-w-4xl mx-auto px-3 pb-4 pt-1 sm:px-6 sm:pb-5">
-      <div class="bg-white rounded-3xl shadow-lg border-2 border-slate-200 p-3 sm:p-4">
+    <!-- 下部コントロール（shrink-0 で常にくっきり画面下部に収まる） -->
+    <footer class="shrink-0 w-full max-w-4xl mx-auto px-2.5 pb-2.5 pt-0.5 sm:px-5 sm:pb-3.5">
+      <div class="bg-white rounded-2xl sm:rounded-3xl shadow-lg border-2 border-slate-200 p-2.5 sm:p-3.5">
         
         <!-- 2つのメインアクションボタン -->
-        <div class="grid grid-cols-2 gap-3 sm:gap-4 mb-2.5">
+        <div class="grid grid-cols-2 gap-2.5 sm:gap-3.5 mb-2">
           
           <!-- ボタン1：計算してまとめる -->
-          <button type="button" id="btn-combine" class="game-btn bg-amber-500 hover:bg-amber-400 text-white font-bold py-4 sm:py-5 px-3 rounded-2xl shadow-[0_5px_0_#b45309] flex flex-col items-center justify-center gap-0.5">
-            <div class="flex items-center gap-1.5 text-base sm:text-2xl">
-              <span>＋ 計算してまとめる</span>
-            </div>
-            <span class="text-[11px] sm:text-xs font-bold text-amber-100">文字どうし・数どうしを合体</span>
+          <button type="button" id="btn-combine" class="game-btn bg-amber-500 hover:bg-amber-400 text-white font-bold py-2.5 sm:py-3.5 px-2.5 rounded-2xl shadow-[0_4px_0_#b45309] flex flex-col items-center justify-center">
+            <span class="text-sm sm:text-xl leading-tight">＋ 計算してまとめる</span>
+            <span class="text-[10px] sm:text-xs font-bold text-amber-100 mt-0.5">文字どうし・数どうしを計算</span>
           </button>
 
           <!-- ボタン2：係数で割る -->
-          <button type="button" id="btn-divide" disabled class="game-btn bg-rose-500 hover:bg-rose-400 text-white font-bold py-4 sm:py-5 px-3 rounded-2xl shadow-[0_5px_0_#be123c] flex flex-col items-center justify-center gap-0.5">
-            <div class="flex items-center gap-1.5 text-base sm:text-2xl">
-              <span id="btn-divide-label" class="math-font">÷ 係数で割る</span>
-            </div>
-            <span id="btn-divide-sub" class="text-[11px] sm:text-xs font-bold text-rose-100">ax = b の形になると使える！</span>
+          <button type="button" id="btn-divide" disabled class="game-btn bg-rose-500 hover:bg-rose-400 text-white font-bold py-2.5 sm:py-3.5 px-2.5 rounded-2xl shadow-[0_4px_0_#be123c] flex flex-col items-center justify-center">
+            <span id="btn-divide-label" class="math-font text-sm sm:text-xl leading-tight">÷ 係数で割る</span>
+            <span id="btn-divide-sub" class="text-[10px] sm:text-xs font-bold text-rose-100 mt-0.5">ax = b の形で使える！</span>
           </button>
 
         </div>
 
         <!-- サブアクション -->
-        <div class="flex items-center justify-between pt-2 border-t border-slate-100">
-          <div class="flex items-center gap-1.5">
-            <button type="button" id="btn-undo" disabled class="text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 disabled:opacity-40 px-2.5 py-1.5 rounded-xl hover:bg-slate-100 transition">
+        <div class="flex items-center justify-between pt-1.5 border-t border-slate-100">
+          <div class="flex items-center gap-1">
+            <button type="button" id="btn-undo" disabled class="text-xs font-bold text-slate-600 hover:text-slate-900 disabled:opacity-40 px-2 py-1 rounded-xl hover:bg-slate-100 transition">
               ↩ 1手戻る
             </button>
-            <button type="button" id="btn-reset-problem" class="text-xs sm:text-sm font-bold text-slate-500 hover:text-slate-800 px-2.5 py-1.5 rounded-xl hover:bg-slate-100 transition">
+            <button type="button" id="btn-reset-problem" class="text-xs font-bold text-slate-500 hover:text-slate-800 px-2 py-1 rounded-xl hover:bg-slate-100 transition">
               🔄 最初に戻す
             </button>
           </div>
 
-          <button type="button" id="btn-hint" class="text-xs sm:text-sm font-bold text-sky-700 hover:text-sky-900 px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 transition">
+          <button type="button" id="btn-hint" class="text-xs font-bold text-sky-700 hover:text-sky-900 px-2.5 py-1 rounded-xl bg-sky-50 hover:bg-sky-100 transition">
             💡 ヒント
           </button>
         </div>
@@ -430,37 +430,37 @@
   </div>
 
   <!-- ==================== 画面3: 10問クリア・リザルト画面 ==================== -->
-  <div id="result-screen" class="hidden flex-1 w-full max-w-xl mx-auto px-4 py-6 sm:py-10 flex flex-col justify-center overflow-y-auto">
-    <div class="bg-white rounded-[2rem] shadow-2xl border-4 border-sky-100 p-6 sm:p-8 text-center relative overflow-hidden">
+  <div id="result-screen" class="hidden h-[100dvh] w-full max-w-xl mx-auto px-3 py-3 sm:px-5 sm:py-6 flex flex-col justify-center overflow-y-auto">
+    <div class="bg-white rounded-3xl sm:rounded-[2rem] shadow-2xl border-4 border-sky-100 p-5 sm:p-7 text-center relative overflow-hidden my-auto">
       
-      <div class="text-5xl sm:text-6xl mb-3 animate-bounce">🏆</div>
-      <span id="result-badge" class="inline-block bg-sky-100 text-sky-700 text-xs sm:text-sm font-bold px-4 py-1 rounded-full mb-2">
+      <div class="text-4xl sm:text-5xl mb-2 animate-bounce">🏆</div>
+      <span id="result-badge" class="inline-block bg-sky-100 text-sky-700 text-xs sm:text-sm font-bold px-3.5 py-0.5 rounded-full mb-1.5">
         練習モード・初級
       </span>
-      <h2 class="text-2xl sm:text-4xl font-bold text-slate-800 tracking-tight mb-4">
+      <h2 class="text-2xl sm:text-4xl font-bold text-slate-800 tracking-tight mb-3">
         全10問クリア達成！
       </h2>
 
       <!-- タイムアタック時の記録表示 -->
-      <div id="result-time-panel" class="hidden bg-slate-50 border-2 border-slate-200 rounded-3xl p-5 mb-6">
-        <div id="new-record-banner" class="hidden new-record-badge inline-block bg-gradient-to-r from-amber-400 to-orange-500 text-white text-xs sm:text-sm font-bold px-4 py-1 rounded-full mb-2 shadow">
+      <div id="result-time-panel" class="hidden bg-slate-50 border-2 border-slate-200 rounded-2xl sm:rounded-3xl p-4 mb-4">
+        <div id="new-record-banner" class="hidden new-record-badge inline-block bg-gradient-to-r from-amber-400 to-orange-500 text-white text-xs sm:text-sm font-bold px-3.5 py-0.5 rounded-full mb-1.5 shadow">
           ✨ NEW RECORD! 自己ベスト更新！ ✨
         </div>
 
-        <div class="text-xs sm:text-sm font-bold text-slate-500 mb-1">クリアタイム</div>
-        <div class="math-font text-4xl sm:text-5xl text-rose-600 mb-3">
-          <span id="result-final-time">24.5</span> <span class="text-lg sm:text-xl text-slate-600">秒</span>
+        <div class="text-xs font-bold text-slate-500 mb-0.5">クリアタイム</div>
+        <div class="math-font text-3xl sm:text-5xl text-rose-600 mb-2">
+          <span id="result-final-time">24.5</span> <span class="text-base sm:text-xl text-slate-600">秒</span>
         </div>
 
-        <div class="pt-3 border-t border-slate-200 flex items-center justify-center gap-2 text-sm sm:text-base font-bold text-slate-600">
+        <div class="pt-2 border-t border-slate-200 flex items-center justify-center gap-2 text-xs sm:text-base font-bold text-slate-600">
           <span>自己ベスト記録:</span>
           <span id="result-best-time" class="math-font text-amber-600">24.5 秒</span>
         </div>
       </div>
 
       <!-- 練習モード時のメッセージ -->
-      <div id="result-practice-panel" class="bg-emerald-50 border-2 border-emerald-200 rounded-3xl p-5 mb-6">
-        <p class="text-base sm:text-lg font-bold text-emerald-800 mb-1">
+      <div id="result-practice-panel" class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl sm:rounded-3xl p-4 mb-4">
+        <p class="text-sm sm:text-lg font-bold text-emerald-800 mb-1">
           素晴らしい集中力です！移項の感覚はバッチリ！
         </p>
         <p class="text-xs sm:text-sm text-emerald-700 font-bold">
@@ -469,11 +469,11 @@
       </div>
 
       <!-- リザルト画面ボタン -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <button type="button" id="btn-retry-same" class="game-btn bg-sky-600 hover:bg-sky-500 text-white font-bold py-4 px-5 rounded-2xl shadow-[0_4px_0_#0369a1] text-base sm:text-lg">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <button type="button" id="btn-retry-same" class="game-btn bg-sky-600 hover:bg-sky-500 text-white font-bold py-3.5 px-4 rounded-2xl shadow-[0_4px_0_#0369a1] text-sm sm:text-lg">
           🔄 もう一度挑戦する
         </button>
-        <button type="button" id="btn-result-title" class="game-btn bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold py-4 px-5 rounded-2xl shadow-[0_4px_0_#94a3b8] text-base sm:text-lg">
+        <button type="button" id="btn-result-title" class="game-btn bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold py-3.5 px-4 rounded-2xl shadow-[0_4px_0_#94a3b8] text-sm sm:text-lg">
           🏠 タイトルへ戻る
         </button>
       </div>
@@ -509,8 +509,8 @@
        * 1. 定数・ローカルストレージキー定義
        */
       const TOTAL_QUESTIONS = 10;
-      const CONFIRM_LAG_MS = 650; // x = ○ になってから正解カットインが出るまでの確認ラグ(ms)
-      const STORAGE_KEY_BEST = 'linear_eq_drag_puzzle_best_v2';
+      const CONFIRM_LAG_MS = 650; // x = ○ 完成後の確認ラグ(ms)
+      const STORAGE_KEY_BEST = 'linear_eq_drag_puzzle_best_v3';
       const DIFF_LABELS = {
         beginner: '初級',
         intermediate: '中級',
@@ -529,8 +529,8 @@
         leftTerms: [],
         rightTerms: [],
         historyStack: [],
-        isSolvedConfirming: false, // x = ○ 完成後、650msの確認ラグ中フラグ
-        isStepCleared: false,      // カットイン表示中フラグ
+        isSolvedConfirming: false,
+        isStepCleared: false,
         isMuted: false,
         startTime: 0,
         elapsedSeconds: 0,
@@ -544,7 +544,7 @@
         active: false,
         pointerId: null,
         termId: null,
-        originSide: null, // 'left' | 'right'
+        originSide: null,
         originEl: null,
         cloneEl: null,
         termData: null,
@@ -906,11 +906,11 @@
           const titleEl = card.querySelector('.diff-title');
 
           if (isSelected) {
-            card.className = 'diff-card p-3 sm:p-4 rounded-2xl border-3 transition-all border-sky-500 bg-sky-50 shadow-md text-center flex flex-col items-center justify-between scale-[1.03]';
-            if (titleEl) titleEl.className = 'diff-title text-lg sm:text-2xl font-bold text-sky-700 mb-0.5';
+            card.className = 'diff-card p-2.5 sm:p-3.5 rounded-2xl border-3 transition-all border-sky-500 bg-sky-50 shadow-md text-center flex flex-col items-center justify-between scale-[1.03]';
+            if (titleEl) titleEl.className = 'diff-title text-base sm:text-2xl font-bold text-sky-700 mb-0.5';
           } else {
-            card.className = 'diff-card p-3 sm:p-4 rounded-2xl border-2 transition-all border-slate-200 bg-white hover:border-sky-300 text-center flex flex-col items-center justify-between opacity-85 hover:opacity-100';
-            if (titleEl) titleEl.className = 'diff-title text-lg sm:text-2xl font-bold text-slate-800 mb-0.5';
+            card.className = 'diff-card p-2.5 sm:p-3.5 rounded-2xl border-2 transition-all border-slate-200 bg-white hover:border-sky-300 text-center flex flex-col items-center justify-between opacity-85 hover:opacity-100';
+            if (titleEl) titleEl.className = 'diff-title text-base sm:text-2xl font-bold text-slate-800 mb-0.5';
           }
         });
       }
@@ -961,12 +961,12 @@
         const timerBox = document.getElementById('timer-box');
         if (mode === 'timeattack') {
           modeBadge.textContent = '⏱️ タイムアタック';
-          modeBadge.className = 'bg-rose-600 text-white text-xs sm:text-sm font-bold px-3 py-1 rounded-2xl shadow-xs';
+          modeBadge.className = 'bg-rose-600 text-white text-xs font-bold px-2.5 py-1 rounded-xl shadow-xs';
           timerBox.classList.remove('hidden');
           startTimer();
         } else {
-          modeBadge.textContent = '📘 練習モード';
-          modeBadge.className = 'bg-emerald-600 text-white text-xs sm:text-sm font-bold px-3 py-1 rounded-2xl shadow-xs';
+          modeBadge.textContent = '📘 練習';
+          modeBadge.className = 'bg-emerald-600 text-white text-xs font-bold px-2.5 py-1 rounded-xl shadow-xs';
           timerBox.classList.add('hidden');
           stopTimer();
         }
@@ -995,7 +995,6 @@
         state.isSolvedConfirming = false;
         state.isStepCleared = false;
 
-        // 上部の問題お題表示を固定セット
         document.getElementById('problem-prompt-display').textContent =
           formatSideExpression(state.leftTerms) + ' = ' + formatSideExpression(state.rightTerms);
 
@@ -1075,7 +1074,7 @@
       function showMessage(text, type) {
         const bar = document.getElementById('message-bar');
         bar.textContent = text;
-        bar.className = 'mt-1 text-center text-xs sm:text-sm font-bold py-1.5 px-3 rounded-xl transition-all duration-200 ';
+        bar.className = 'mt-0.5 text-center text-[11px] sm:text-xs font-bold py-1 px-2.5 rounded-xl truncate transition-all duration-200 ';
         if (type === 'error') {
           bar.className += 'bg-rose-100 text-rose-700 border border-rose-200';
         } else if (type === 'success') {
@@ -1104,7 +1103,7 @@
 
         if (terms.length === 0) {
           const emptyZero = document.createElement('div');
-          emptyZero.className = 'math-font text-3xl sm:text-4xl text-slate-300 px-4 py-3 pointer-events-none';
+          emptyZero.className = 'math-font text-2xl sm:text-4xl text-slate-300 px-3 py-2 pointer-events-none';
           emptyZero.textContent = '0';
           container.appendChild(emptyZero);
           return;
@@ -1117,15 +1116,15 @@
           btn.setAttribute('aria-label', formatTermForBlock(term, index === 0) + ' をドラッグして移項');
 
           const colorClasses = term.type === 'x'
-            ? 'bg-[#e0f2fe] text-[#0369a1] border-2 border-[#7dd3fc] shadow-[0_4px_0_#38bdf8]'
-            : 'bg-[#fef3c7] text-[#b45309] border-2 border-[#fcd34d] shadow-[0_4px_0_#fbbf24]';
+            ? 'bg-[#e0f2fe] text-[#0369a1] border-2 border-[#7dd3fc] shadow-[0_3px_0_#38bdf8]'
+            : 'bg-[#fef3c7] text-[#b45309] border-2 border-[#fcd34d] shadow-[0_3px_0_#fbbf24]';
 
           const animClasses = term.isNew ? 'anim-pop-in' : '';
           if (term.isNew) {
             delete term.isNew;
           }
 
-          btn.className = 'term-block math-font text-2xl sm:text-4xl px-5 py-3.5 sm:px-6 sm:py-4 rounded-2xl min-w-[74px] sm:min-w-[92px] flex items-center justify-center ' + colorClasses + ' ' + animClasses;
+          btn.className = 'term-block math-font text-xl sm:text-3xl px-3.5 py-2.5 sm:px-5 sm:py-3.5 rounded-2xl min-w-[60px] sm:min-w-[84px] flex items-center justify-center ' + colorClasses + ' ' + animClasses;
           btn.textContent = formatTermForBlock(term, index === 0);
 
           btn.addEventListener('pointerdown', function (e) {
@@ -1156,13 +1155,12 @@
 
         element.classList.add('dragging-origin');
 
-        // ドラッグ用フローティングクローン生成
         const clone = document.createElement('div');
         const colorClasses = term.type === 'x'
           ? 'bg-[#e0f2fe] text-[#0369a1] border-3 border-[#0284c7]'
           : 'bg-[#fef3c7] text-[#b45309] border-3 border-[#d97706]';
 
-        clone.className = 'drag-floating-clone math-font text-2xl sm:text-4xl px-5 py-3.5 sm:px-6 sm:py-4 rounded-2xl min-w-[74px] sm:min-w-[92px] flex items-center justify-center ' + colorClasses;
+        clone.className = 'drag-floating-clone math-font text-xl sm:text-3xl px-3.5 py-2.5 sm:px-5 sm:py-3.5 rounded-2xl min-w-[60px] sm:min-w-[84px] flex items-center justify-center ' + colorClasses;
         clone.textContent = formatTermForBlock(term, true);
         clone.style.left = e.clientX + 'px';
         clone.style.top = e.clientY + 'px';
@@ -1304,7 +1302,6 @@
         const L = state.leftTerms;
         const R = state.rightTerms;
 
-        // 左辺が ax (1項)、右辺が b (1項または0) で a !== 1
         if (L.length === 1 && L[0].type === 'x' && (R.length === 0 || (R.length === 1 && R[0].type === 'const'))) {
           const a = L[0].coef;
           const b = R.length === 0 ? 0 : R[0].coef;
@@ -1347,7 +1344,7 @@
           btnDivide.disabled = true;
           btnDivide.classList.remove('animate-pulse');
           btnDivideLabel.textContent = '÷ 係数で割る';
-          btnDivideSub.textContent = 'ax = b の形になると使える！';
+          btnDivideSub.textContent = 'ax = b の形で使える！';
         }
       }
 
@@ -1391,7 +1388,7 @@
         state.leftTerms = combineSideTerms(state.leftTerms);
         state.rightTerms = combineSideTerms(state.rightTerms);
 
-        showMessage('文字の項どうし・数の項どうしを計算してまとめたよ！', 'success');
+        showMessage('文字どうし・数どうしを計算してまとめたよ！', 'success');
         render();
 
         setTimeout(function () {
@@ -1466,23 +1463,20 @@
         const isRightConst = ((R.length === 1 && R[0].type === 'const') || R.length === 0);
 
         if (isLeftJustX && isRightConst) {
-          // まず操作をロックして「x = ○」が完成した盤面を650ms見せる
           state.isSolvedConfirming = true;
           cleanupDrag();
           updateActionButtons();
           document.getElementById('btn-undo').disabled = true;
 
           const finalVal = R.length === 0 ? 0 : R[0].coef;
-          showMessage('✨ x ＝ ' + finalVal + ' の形が完成！ ✨', 'success');
+          showMessage('✨ x ＝ ' + finalVal + ' 完成！ ✨', 'success');
 
-          // 完成した「x」と「数」のブロックをハイライト演出
           setTimeout(function () {
             document.querySelectorAll('.term-block').forEach(function (el) {
               el.classList.add('solved-confirm-glow');
             });
           }, 20);
 
-          // 650ms後に正解カットインを表示
           clearAllStepTimers();
           state.confirmLagTimerId = setTimeout(function () {
             showClearCutInOverlay(finalVal);
@@ -1614,7 +1608,6 @@
         document.getElementById('btn-reset-problem').addEventListener('click', resetCurrentProblem);
         document.getElementById('btn-hint').addEventListener('click', showCurrentHint);
 
-        // 2つのメインアクションボタン
         document.getElementById('btn-combine').addEventListener('click', handleCombine);
         document.getElementById('btn-divide').addEventListener('click', handleDivide);
 
