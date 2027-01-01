@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>数学学習アプリ集</title>
+  <title>数学ゲームカタログ</title>
   <style>
     :root {
       --bg-color: #f4f7f9;
@@ -11,6 +11,8 @@
       --primary: #2563eb;
       --text-main: #1e293b;
       --text-sub: #64748b;
+      --star-color: #f59e0b;
+      --new-color: #ef4444;
     }
     * {
       box-sizing: border-box;
@@ -25,7 +27,7 @@
       padding: 24px 16px;
     }
     .container {
-      max-width: 800px;
+      max-width: 840px;
       margin: 0 auto;
     }
     header {
@@ -33,7 +35,7 @@
       margin-bottom: 32px;
     }
     header h1 {
-      font-size: 1.8rem;
+      font-size: 1.9rem;
       color: var(--primary);
       margin-bottom: 8px;
     }
@@ -47,6 +49,7 @@
       gap: 16px;
     }
     .app-card {
+      position: relative;
       display: flex;
       flex-direction: column;
       background: var(--card-bg);
@@ -56,12 +59,59 @@
       color: inherit;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
       border: 1px solid #e2e8f0;
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
     }
     .app-card:hover, .app-card:active {
       transform: translateY(-3px);
       box-shadow: 0 6px 14px rgba(0, 0, 0, 0.1);
       border-color: var(--primary);
+    }
+    /* 新作カードの強調スタイル */
+    .app-card.is-new {
+      border-color: #fca5a5;
+      background: #fffafa;
+    }
+    .card-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .app-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      background: #eff6ff;
+      color: var(--primary);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: bold;
+    }
+    .new-badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      background: var(--new-color);
+      color: #ffffff;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: bold;
+      letter-spacing: 0.05em;
+    }
+    .app-rating {
+      font-size: 0.9rem;
+      color: var(--star-color);
+      letter-spacing: 1px;
+      white-space: nowrap;
+      font-weight: bold;
+    }
+    .app-rating .empty-star {
+      color: #cbd5e1;
     }
     .card-header {
       display: flex;
@@ -74,20 +124,9 @@
       line-height: 1;
     }
     .app-title {
-      font-size: 1.2rem;
+      font-size: 1.15rem;
       font-weight: bold;
       color: var(--text-main);
-    }
-    .app-tag {
-      display: inline-block;
-      font-size: 0.75rem;
-      background: #eff6ff;
-      color: var(--primary);
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-weight: bold;
-      margin-bottom: 8px;
-      align-self: flex-start;
     }
     .app-desc {
       font-size: 0.9rem;
@@ -106,8 +145,8 @@
 
   <div class="container">
     <header>
-      <h1>📐 数学学習アプリ集</h1>
-      <p>やりたいアプリを選んでタップしよう！</p>
+      <h1>🎮 数学ゲームカタログ</h1>
+      <p>気になるゲームを遊んでみてください！（新作＆おすすめ順）</p>
     </header>
 
     <!-- ここにJavaScriptでアプリ一覧が自動生成されます -->
@@ -121,6 +160,8 @@
   <script>
     // ==========================================
     // ★ アプリを追加・修正したいときはここだけを編集 ★
+    // ・rating: おすすめ度（1〜5の数字）
+    // ・isNew: 新作なら true（一覧の一番上に固定されます）
     // ==========================================
     const apps = [
       {
@@ -128,27 +169,35 @@
         file: "positive-negative.html",
         tag: "中1・数と式",
         icon: "➕",
+        rating: 3,
+        isNew: false,
         description: "プラスとマイナスの計算をくり返し練習できるアプリです。"
       },
-            {
+      {
         title: "限界突破！プラマイ・バーベル",
         file: "macho.html",
         tag: "中1・数と式",
         icon: "🏋️",
+        rating: 4,
+        isNew: false,
         description: "マッチョくんと一緒に計算力も筋力もアップ！"
       },
-            {
+      {
         title: "正負の数の大きさ比べ",
         file: "pnhikaku.html",
         tag: "中1・数と式",
         icon: "↗️",
+        rating: 4,
+        isNew: false,
         description: "数の大きさ比べを練習するアプリです。"
       },
-                  {
+      {
         title: "同類項ぷちぷち",
         file: "termputi.html",
         tag: "中2・式の計算",
         icon: "💧",
+        rating: 3,
+        isNew: false,
         description: "同類項しかまとめられない感覚を養うアプリです。"
       },
       {
@@ -156,13 +205,17 @@
         file: "yakubun.html",
         tag: "中2・単項式の乗法",
         icon: "💥",
-        description: "ひたする約分しまくるゲームです。"
+        rating: 5,
+        isNew: false,
+        description: "ひたすら約分しまくるゲームです。"
       },
       {
         title: "約分ラッシュextra",
         file: "yakubunex.html",
         tag: "中3・平方根",
         icon: "⭐️",
+        rating: 4,
+        isNew: false,
         description: "約分ラッシュに根号のついた数を追加しました。"
       },
       {
@@ -170,6 +223,8 @@
         file: "ikoupazzle.html",
         tag: "中1・方程式",
         icon: "🧩",
+        rating: 4,
+        isNew: false,
         description: "項をタッチして反対側に動かし、1次方程式の解き方をゲーム感覚でマスターしよう！"
       },
       {
@@ -177,14 +232,17 @@
         file: "kagenhou.html",
         tag: "中2・連立方程式",
         icon: "📝",
+        rating: 3,
+        isNew: false,
         description: "加減法の流れを感覚的にマスターするためのゲームです。"
       },
-      
-            {
+      {
         title: "座標トレジャー",
         file: "treasurep.html",
         tag: "中1・座標",
         icon: "⛏️",
+        rating: 5,
+        isNew: false,
         description: "座標に隠された財宝を集めよう！"
       },
       {
@@ -192,6 +250,8 @@
         file: "hireidefense.html",
         tag: "中1・比例",
         icon: "🛸",
+        rating: 4,
+        isNew: false,
         description: "比例のレーザーで地球を守れ！"
       },
       {
@@ -199,6 +259,8 @@
         file: "lfdefense.html",
         tag: "中2・1次関数",
         icon: "🛸",
+        rating: 4,
+        isNew: false,
         description: "比例レーザーの続編。難しいです。"
       },
       {
@@ -206,6 +268,8 @@
         file: "quaddefense.html",
         tag: "中3・2乗に比例する関数",
         icon: "🛸",
+        rating: 4,
+        isNew: false,
         description: "レーザーゲーム最終章。前作よりはまだできる？"
       },
       {
@@ -213,14 +277,17 @@
         file: "linearf.html",
         tag: "中2・関数",
         icon: "🛩️",
+        rating: 5,
+        isNew: true,
         description: "ちゃんとした横シューティング、1次関数の式を求める問題が出題されます。"
       },
-
-            {
+      {
         title: "スルーパス・ストライカー",
         file: "ffsoccer.html",
         tag: "中2・1次関数",
         icon: "⚽️",
+        rating: 1,
+        isNew: false,
         description: "傾きと切片を設定してゴールにシュート！"
       },
       {
@@ -228,41 +295,53 @@
         file: "kakunando.html",
         tag: "図形・角度",
         icon: "📐",
+        rating: 4,
+        isNew: false,
         description: "見た目から角度を予想するゲーム。スコアアタックやタイムアタックに挑戦！"
       },
-            {
+      {
         title: "図形タイリングパズル",
         file: "movepazzle.html",
         tag: "中1・図形の移動",
         icon: "🔄",
+        rating: 3,
+        isNew: false,
         description: "図形を移動させてゴールを目指すゲームです。"
       },
-            {
+      {
         title: "立体図形マスター",
         file: "3dmaster.html",
         tag: "中1・空間図形",
         icon: "🥫",
+        rating: 3,
+        isNew: false,
         description: "立体図形の名前や特徴を覚えるためのアプリです。"
       },
-        {
+      {
         title: "定理ファイター",
         file: "theorem_fighter.html",
         tag: "中2,3・図形の定理",
         icon: "⚔",
+        rating: 4,
+        isNew: false,
         description: "定理を覚えて魔王をやっつけろ！"
       },
-       {
+      {
         title: "箱ひげ・オブ・ザ・ワイルド",
         file: "hakohige.html",
         tag: "中2・箱ひげ図",
         icon: "⚔",
+        rating: 2,
+        isNew: false,
         description: "箱ひげ図アプリ面白いのはどっち"
       },
-             {
+      {
         title: "アニマルボックスレース",
         file: "animalrace.html",
         tag: "中2・箱ひげ図",
         icon: "🐎",
+        rating: 5,
+        isNew: false,
         description: "箱ひげ図アプリ面白いのはどっち"
       },
       {
@@ -270,28 +349,57 @@
         file: "animalgp.html",
         tag: "中2・箱ひげ図",
         icon: "🐎",
+        rating: 4,
+        isNew: false,
         description: "アニマルボックスレースを授業で使いやすくしました。パソコン以外ではうまく表示されません。"
       },
-
       {
         title: "棒消しゲーム",
         file: "boukeshi.html",
         tag: "数学的思考・論理",
         icon: "🥢",
+        rating: 4,
+        isNew: false,
         description: "最後の1本を取ったら負け！CPUとの対戦で必勝法を見つけ出そう。"
       }
     ];
 
-    // アプリ一覧を画面に描画する処理（ここは変更不要）
+    // ★ 自動並び替え：1.新作(isNew)を優先 → 2.おすすめ度(rating)の高い順
+    const sortedApps = [...apps].sort((a, b) => {
+      if (Boolean(b.isNew) !== Boolean(a.isNew)) {
+        return b.isNew ? 1 : -1;
+      }
+      return (b.rating || 0) - (a.rating || 0);
+    });
+
+    // 星マークを生成する関数
+    function renderStars(rating) {
+      const safeRating = Math.max(0, Math.min(5, rating || 0));
+      const filled = "★".repeat(safeRating);
+      const empty = "★".repeat(5 - safeRating);
+      return `${filled}<span class="empty-star">${empty}</span>`;
+    }
+
+    // アプリ一覧を画面に描画する処理
     const appListContainer = document.getElementById("app-list");
 
-    apps.forEach(app => {
+    sortedApps.forEach(app => {
       const card = document.createElement("a");
       card.href = app.file;
-      card.className = "app-card";
+      card.className = app.isNew ? "app-card is-new" : "app-card";
+
+      const newBadge = app.isNew ? `<span class="new-badge">NEW</span>` : "";
 
       card.innerHTML = `
-        <span class="app-tag">${app.tag}</span>
+        <div class="card-meta">
+          <div class="badges">
+            ${newBadge}
+            <span class="app-tag">${app.tag}</span>
+          </div>
+          <div class="app-rating" aria-label="おすすめ度 ${app.rating} / 5">
+            ${renderStars(app.rating)}
+          </div>
+        </div>
         <div class="card-header">
           <span class="app-icon">${app.icon}</span>
           <div class="app-title">${app.title}</div>
