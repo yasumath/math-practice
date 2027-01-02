@@ -1,0 +1,1804 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>因数分解 2048</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;800;900&family=M+PLUS+Rounded+1c:wght@700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* =========================================================================
+       1. Bulletproof Base & Cosmic Cyberpunk Honeycomb Background
+       ========================================================================= */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: 'M PLUS Rounded 1c', 'Inter', sans-serif;
+      color: #ffffff;
+      background-color: #110c36;
+      background-image:
+        radial-gradient(circle at 18% 12%, rgba(139, 92, 246, 0.42) 0%, transparent 45%),
+        radial-gradient(circle at 82% 85%, rgba(34, 211, 238, 0.28) 0%, transparent 45%),
+        radial-gradient(circle at 50% 45%, #2b1970 0%, #150f42 62%, #0c0826 100%);
+      touch-action: none;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.22;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='100' viewBox='0 0 56 100'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66L28 100' fill='none' stroke='%23818cf8' stroke-width='1.2'/%3E%3Cpath d='M28 0L28 34L0 50L0 84L28 100L56 84L56 50L28 34' fill='none' stroke='%23a78bfa' stroke-width='1.2'/%3E%3C/svg%3E");
+      background-size: 56px 100px;
+    }
+
+    .hidden {
+      display: none !important;
+      pointer-events: none !important;
+    }
+
+    .math-text {
+      font-family: 'Inter', 'M PLUS Rounded 1c', sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Centered single-screen app container */
+    #app-shell {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 440px;
+      height: 100dvh;
+      margin: 0 auto;
+      padding: 10px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* =========================================================================
+       2. Header Ribbons & Sound Toggle
+       ========================================================================= */
+    .ribbon-badge {
+      background: linear-gradient(135deg, #4c1d95 0%, #2e1065 100%);
+      border: 1.5px solid #38bdf8;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      clip-path: polygon(10px 0%, calc(100% - 10px) 0%, 100% 50%, calc(100% - 10px) 100%, 10px 100%, 0% 50%);
+      padding: 4px 16px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 112px;
+      justify-content: space-between;
+    }
+
+    .ribbon-badge.best {
+      background: linear-gradient(135deg, #3b0764 0%, #1e1b4b 100%);
+      border-color: #c084fc;
+      box-shadow: 0 0 10px rgba(192, 132, 252, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+
+    .icon-circle-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, #4f46e5 0%, #312e81 100%);
+      border: 1.5px solid #67e8f9;
+      box-shadow: 0 0 10px rgba(103, 232, 249, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    .icon-circle-btn:active {
+      transform: scale(0.92);
+    }
+
+    /* =========================================================================
+       3. Target Quadratic Expression Panel
+       ========================================================================= */
+    .target-panel {
+      width: 100%;
+      background: linear-gradient(180deg, rgba(48, 25, 118, 0.94) 0%, rgba(22, 14, 64, 0.96) 100%);
+      border: 2px solid #38bdf8;
+      box-shadow:
+        0 0 18px rgba(56, 189, 248, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.24);
+    }
+
+    @keyframes targetFlash {
+      0% { transform: scale(1); border-color: #38bdf8; }
+      45% { transform: scale(1.03); border-color: #fde047; box-shadow: 0 0 28px rgba(253, 224, 71, 0.85); }
+      100% { transform: scale(1); border-color: #38bdf8; }
+    }
+    .target-flash {
+      animation: targetFlash 0.38s ease-out;
+    }
+
+    /* =========================================================================
+       4. Board Wrap (1:1 aspect ratio, exact percentage positioning)
+       ========================================================================= */
+    .board-stage {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #board-wrap {
+      position: relative;
+      width: 100%;
+      max-width: min(100%, 48dvh);
+      aspect-ratio: 1 / 1;
+      border-radius: 22px;
+      padding: 8px;
+      background: rgba(16, 14, 52, 0.82);
+      border: 2px solid rgba(129, 140, 248, 0.48);
+      box-shadow:
+        0 14px 32px rgba(0, 0, 0, 0.5),
+        inset 0 0 18px rgba(30, 27, 75, 0.9);
+      overflow: visible;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    #board-wrap.delete-mode {
+      border-color: #fb7185;
+      box-shadow:
+        0 0 26px rgba(244, 63, 94, 0.72),
+        inset 0 0 20px rgba(244, 63, 94, 0.32);
+    }
+
+    .grid-bg {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(4, 1fr);
+      gap: 8px;
+      width: 100%;
+      height: 100%;
+    }
+
+    .grid-slot {
+      border-radius: 14px;
+      background: rgba(30, 34, 86, 0.72);
+      border: 1px solid rgba(99, 102, 241, 0.22);
+      box-shadow: inset 0 2px 7px rgba(0, 0, 0, 0.38);
+    }
+
+    /* Overlay container matching exact 100% of #board-wrap inner area */
+    .tile-layer {
+      position: absolute;
+      inset: 8px;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    #board-wrap.delete-mode .tile-layer {
+      pointer-events: auto;
+    }
+
+    .fx-layer {
+      position: absolute;
+      inset: 8px;
+      pointer-events: none;
+      z-index: 30;
+      overflow: visible;
+    }
+
+    /* =========================================================================
+       5. Glossy 3D Jelly Tiles
+       ========================================================================= */
+    .tile {
+      position: absolute;
+      width: calc(25% - 6px);
+      height: calc(25% - 6px);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow:
+        0 2px 0 rgba(0, 0, 0, 0.38),
+        0 0 5px rgba(0, 0, 0, 0.48),
+        -1px -1px 0 rgba(0, 0, 0, 0.24),
+        1px -1px 0 rgba(0, 0, 0, 0.24),
+        -1px 1px 0 rgba(0, 0, 0, 0.24),
+        1px 1px 0 rgba(0, 0, 0, 0.24);
+      transition: left 0.13s cubic-bezier(0.22, 1, 0.36, 1), top 0.13s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.15s ease;
+      pointer-events: auto;
+      overflow: hidden;
+      z-index: 12;
+    }
+
+    /* Top-left glossy jelly highlight */
+    .tile::before {
+      content: '';
+      position: absolute;
+      top: 4px;
+      left: 6px;
+      width: 46%;
+      height: 26%;
+      border-radius: 9999px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.8) 0%, rgba(255, 255, 255, 0.1) 100%);
+      transform: rotate(-10deg);
+      pointer-events: none;
+    }
+
+    .tile-dot {
+      position: absolute;
+      top: 20%;
+      left: 11%;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.85);
+      pointer-events: none;
+    }
+
+    .tile-label {
+      position: relative;
+      z-index: 2;
+      font-size: clamp(0.98rem, 4.3vw, 1.28rem);
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    /* Positive factors: warm yellow / orange */
+    .tile-pos-1 {
+      background: linear-gradient(180deg, #fff03b 0%, #fbbf24 62%, #f59e0b 100%);
+      border: 2px solid #fef08a;
+      box-shadow: inset 0 -5px 0 rgba(180, 83, 9, 0.45), 0 4px 10px rgba(245, 158, 11, 0.36);
+    }
+    .tile-pos-2 {
+      background: linear-gradient(180deg, #ffb347 0%, #fb923c 58%, #ea580c 100%);
+      border: 2px solid #fed7aa;
+      box-shadow: inset 0 -5px 0 rgba(154, 52, 18, 0.48), 0 4px 10px rgba(234, 88, 12, 0.36);
+    }
+
+    /* Negative factors: vivid coral / red / magenta */
+    .tile-neg-1 {
+      background: linear-gradient(180deg, #ff7056 0%, #ef4444 60%, #b91c1c 100%);
+      border: 2px solid #fecaca;
+      box-shadow: inset 0 -5px 0 rgba(127, 29, 29, 0.5), 0 4px 10px rgba(239, 68, 68, 0.36);
+    }
+    .tile-neg-2 {
+      background: linear-gradient(180deg, #f472b6 0%, #d946ef 56%, #9333ea 100%);
+      border: 2px solid #f5d0fe;
+      box-shadow: inset 0 -5px 0 rgba(88, 28, 135, 0.52), 0 4px 10px rgba(217, 70, 239, 0.36);
+    }
+
+    /* Factor x (0) */
+    .tile-zero {
+      background: linear-gradient(180deg, #67e8f9 0%, #0ea5e9 58%, #2563eb 100%);
+      border: 2px solid #bae6fd;
+      box-shadow: inset 0 -5px 0 rgba(30, 58, 138, 0.5), 0 4px 10px rgba(14, 165, 233, 0.36);
+    }
+
+    @keyframes tileSpawn {
+      0% { transform: scale(0.32); opacity: 0; }
+      70% { transform: scale(1.08); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .tile-spawn {
+      animation: tileSpawn 0.2s ease-out;
+    }
+
+    @keyframes tileMergeOut {
+      0% { transform: scale(1); opacity: 1; filter: brightness(1.35); }
+      45% { transform: scale(1.22); opacity: 1; filter: brightness(1.9); }
+      100% { transform: scale(0.15); opacity: 0; }
+    }
+    .tile-merging {
+      z-index: 25 !important;
+      animation: tileMergeOut 0.24s ease-in forwards !important;
+    }
+
+    /* Glowing item-drop block (max 1 on board) */
+    @keyframes glowPulse {
+      0%, 100% {
+        box-shadow:
+          0 0 12px 2px rgba(253, 224, 71, 0.92),
+          0 0 22px 4px rgba(34, 211, 238, 0.65),
+          inset 0 -5px 0 rgba(146, 64, 14, 0.38);
+      }
+      50% {
+        box-shadow:
+          0 0 18px 4px rgba(34, 211, 238, 0.96),
+          0 0 28px 6px rgba(253, 224, 71, 0.85),
+          inset 0 -5px 0 rgba(146, 64, 14, 0.38);
+      }
+    }
+    .tile-glow {
+      border-color: #fef08a !important;
+      animation: glowPulse 1.15s ease-in-out infinite;
+    }
+    .tile-glow::after {
+      content: '✨';
+      position: absolute;
+      top: 2px;
+      right: 4px;
+      font-size: 0.78rem;
+      line-height: 1;
+      z-index: 4;
+      pointer-events: none;
+      filter: drop-shadow(0 0 4px #ffffff);
+    }
+
+    /* Subtle hint glow after N slides */
+    @keyframes hintPulse {
+      0%, 100% {
+        outline: 3px solid rgba(255, 255, 255, 0.88);
+        outline-offset: -2px;
+        filter: brightness(1.06);
+      }
+      50% {
+        outline: 4px solid #67e8f9;
+        outline-offset: 1px;
+        filter: brightness(1.22);
+      }
+    }
+    .tile-hint {
+      animation: hintPulse 1s ease-in-out infinite;
+      z-index: 18 !important;
+    }
+
+    #board-wrap.delete-mode .tile {
+      cursor: crosshair;
+      outline: 2px dashed rgba(251, 113, 133, 0.9);
+      outline-offset: -2px;
+    }
+
+    /* =========================================================================
+       6. Exact Cell-Centered Merge Effects
+       ========================================================================= */
+    @keyframes ringExpand {
+      0% { transform: translate(-50%, -50%) scale(0.35); opacity: 0.95; }
+      100% { transform: translate(-50%, -50%) scale(1.75); opacity: 0; }
+    }
+    .fx-ring {
+      position: absolute;
+      width: 24%;
+      height: 24%;
+      border-radius: 16px;
+      border: 3px solid #ffffff;
+      pointer-events: none;
+      animation: ringExpand 0.42s ease-out forwards;
+    }
+
+    @keyframes particleFly {
+      0% { transform: translate(-50%, -50%) translate(0, 0) scale(1); opacity: 1; }
+      100% { transform: translate(-50%, -50%) translate(var(--dx), var(--dy)) scale(0.1); opacity: 0; }
+    }
+    .fx-particle {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      pointer-events: none;
+      animation: particleFly 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes popFloat {
+      0% { transform: translate(-50%, -50%) translateY(4px) scale(0.8); opacity: 0; }
+      22% { transform: translate(-50%, -50%) translateY(-10px) scale(1.12); opacity: 1; }
+      80% { transform: translate(-50%, -50%) translateY(-28px) scale(1); opacity: 1; }
+      100% { transform: translate(-50%, -50%) translateY(-44px) scale(0.92); opacity: 0; }
+    }
+    .fx-pop {
+      position: absolute;
+      font-weight: 900;
+      font-size: 1.05rem;
+      white-space: nowrap;
+      pointer-events: none;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+      animation: popFloat 0.9s ease-out forwards;
+      z-index: 40;
+    }
+
+    @keyframes allClearBanner {
+      0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
+      18% { transform: translate(-50%, -50%) scale(1.12); opacity: 1; }
+      72% { transform: translate(-50%, -50%) scale(1.0); opacity: 1; }
+      100% { transform: translate(-50%, -50%) translateY(-18px) scale(0.95); opacity: 0; }
+    }
+    .fx-all-clear {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      padding: 10px 20px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(250, 204, 21, 0.95) 0%, rgba(244, 114, 182, 0.95) 55%, rgba(56, 189, 248, 0.95) 100%);
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 28px rgba(253, 224, 71, 0.85), 0 8px 20px rgba(0, 0, 0, 0.45);
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 1.2rem;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      pointer-events: none;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+      animation: allClearBanner 1.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      z-index: 45;
+    }
+
+    /* =========================================================================
+       7. Bottom Hex-Shaped Neon Item Buttons
+       ========================================================================= */
+    .hex-wrap {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .hex-btn {
+      position: relative;
+      width: 68px;
+      height: 74px;
+      border: none;
+      padding: 0;
+      background: transparent;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .hex-btn:active:not(:disabled) {
+      transform: scale(0.91);
+    }
+    .hex-btn:disabled {
+      opacity: 0.42;
+      filter: grayscale(0.6);
+      cursor: not-allowed;
+    }
+
+    .hex-outer {
+      width: 100%;
+      height: 100%;
+      clip-path: polygon(50% 0%, 96% 25%, 96% 75%, 50% 100%, 4% 75%, 4% 25%);
+      padding: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .hex-shuffle {
+      background: linear-gradient(135deg, #67e8f9 0%, #a855f7 100%);
+      filter: drop-shadow(0 0 10px rgba(168, 85, 247, 0.65));
+    }
+    .hex-delete {
+      background: linear-gradient(135deg, #f472b6 0%, #6366f1 100%);
+      filter: drop-shadow(0 0 10px rgba(244, 114, 182, 0.65));
+    }
+    .hex-delete.active {
+      background: linear-gradient(135deg, #fde047 0%, #f43f5e 100%);
+      filter: drop-shadow(0 0 16px rgba(244, 63, 94, 0.95));
+      transform: scale(1.06);
+    }
+
+    .hex-inner {
+      width: 100%;
+      height: 100%;
+      clip-path: polygon(50% 0%, 96% 25%, 96% 75%, 50% 100%, 4% 75%, 4% 25%);
+      background: linear-gradient(180deg, #5b21b6 0%, #2e1065 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+    }
+
+    .hex-badge {
+      position: absolute;
+      top: 0;
+      right: -2px;
+      min-width: 24px;
+      height: 24px;
+      padding: 0 6px;
+      border-radius: 9999px;
+      background: linear-gradient(180deg, #9333ea 0%, #581c87 100%);
+      border: 2px solid #e9d5ff;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    /* =========================================================================
+       8. Overlays (Strictly Layered)
+       ========================================================================= */
+    .overlay-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(11, 8, 38, 0.84);
+      backdrop-filter: blur(6px);
+    }
+
+    /* =========================================================================
+       9. Cool Animated Title Screen
+       ========================================================================= */
+    #title-screen {
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 20% 18%, rgba(56, 189, 248, 0.24) 0%, transparent 45%),
+        radial-gradient(circle at 82% 80%, rgba(217, 70, 239, 0.26) 0%, transparent 46%),
+        radial-gradient(circle at 50% 42%, #241463 0%, #100b38 62%, #07041c 100%);
+    }
+
+    .title-bg-layer {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Soft drifting nebula blurs */
+    @keyframes nebulaDrift {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(18px, -22px) scale(1.12); }
+    }
+    .title-nebula {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(56px);
+      opacity: 0.48;
+      animation: nebulaDrift 11s ease-in-out infinite;
+    }
+    .title-nebula.cyan {
+      width: 240px;
+      height: 240px;
+      top: -40px;
+      left: -60px;
+      background: #22d3ee;
+    }
+    .title-nebula.magenta {
+      width: 260px;
+      height: 260px;
+      bottom: -50px;
+      right: -60px;
+      background: #d946ef;
+      animation-delay: -5s;
+    }
+
+    /* Rotating hexagonal halo behind the title */
+    @keyframes haloSpin {
+      0% { transform: translate(-50%, -50%) rotate(0deg) scale(1); opacity: 0.28; }
+      50% { transform: translate(-50%, -50%) rotate(180deg) scale(1.08); opacity: 0.44; }
+      100% { transform: translate(-50%, -50%) rotate(360deg) scale(1); opacity: 0.28; }
+    }
+    .title-hex-halo {
+      position: absolute;
+      left: 50%;
+      top: 30%;
+      width: 320px;
+      height: 320px;
+      clip-path: polygon(50% 0%, 96% 25%, 96% 75%, 50% 100%, 4% 75%, 4% 25%);
+      background: conic-gradient(from 0deg, #22d3ee, #a855f7, #f472b6, #fde047, #22d3ee);
+      opacity: 0.3;
+      animation: haloSpin 24s linear infinite;
+      filter: blur(2px);
+    }
+    .title-hex-halo::after {
+      content: '';
+      position: absolute;
+      inset: 8px;
+      clip-path: polygon(50% 0%, 96% 25%, 96% 75%, 50% 100%, 4% 75%, 4% 25%);
+      background: #140d42;
+    }
+
+    /* Floating starlight dust particles */
+    @keyframes starRise {
+      0% { transform: translateY(110dvh) scale(0.6); opacity: 0; }
+      18% { opacity: 0.85; }
+      82% { opacity: 0.7; }
+      100% { transform: translateY(-10dvh) scale(1.1); opacity: 0; }
+    }
+    .title-star {
+      position: absolute;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 0 8px #67e8f9;
+      animation: starRise linear infinite;
+    }
+
+    /* Translucent floating mini factor blocks */
+    @keyframes floatTile {
+      0%, 100% { transform: translateY(0) rotate(var(--rot, -8deg)); }
+      50% { transform: translateY(-16px) rotate(calc(var(--rot, -8deg) * -1)); }
+    }
+    .title-float-tile {
+      position: absolute;
+      padding: 8px 14px;
+      border-radius: 14px;
+      font-weight: 900;
+      font-size: 0.95rem;
+      color: rgba(255, 255, 255, 0.88);
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+      opacity: 0.28;
+      border: 2px solid rgba(255, 255, 255, 0.45);
+      backdrop-filter: blur(2px);
+      animation: floatTile ease-in-out infinite;
+    }
+
+    /* Bigger, bolder neon gradient title logo */
+    @keyframes titleFloat {
+      0%, 100% { transform: translateY(0); filter: drop-shadow(0 6px 18px rgba(56, 189, 248, 0.55)); }
+      50% { transform: translateY(-5px); filter: drop-shadow(0 10px 24px rgba(217, 70, 239, 0.65)); }
+    }
+    .title-logo-wrap {
+      position: relative;
+      z-index: 2;
+      animation: titleFloat 3.6s ease-in-out infinite;
+    }
+    .title-logo-main {
+      font-size: clamp(2.15rem, 9.2vw, 3rem);
+      line-height: 1.08;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      background: linear-gradient(180deg, #fffdf0 0%, #fde047 28%, #67e8f9 68%, #f472b6 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-stroke: 1.5px rgba(15, 23, 42, 0.45);
+      filter: drop-shadow(0 3px 0 rgba(15, 23, 42, 0.65));
+    }
+    .title-logo-sub {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 2px 12px;
+      border-radius: 9999px;
+      font-size: 0.68rem;
+      font-weight: 900;
+      letter-spacing: 0.22em;
+      color: #a5f3fc;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(103, 232, 249, 0.45);
+      text-shadow: 0 0 8px rgba(34, 211, 238, 0.7);
+    }
+    .title-content {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 356px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Main Single-Screen App -->
+  <div id="app-shell">
+    <!-- Top Bar -->
+    <header class="w-full flex items-center justify-between gap-2 shrink-0">
+      <div class="flex flex-col items-start gap-1">
+        <div class="ribbon-badge">
+          <span class="text-[11px] font-extrabold text-cyan-200">Score</span>
+          <span id="hud-score" class="text-base font-black text-white math-text">0</span>
+        </div>
+        <div class="ribbon-badge best">
+          <span class="text-[10px] font-extrabold text-purple-200">Best</span>
+          <span id="hud-best" class="text-xs font-black text-yellow-300 math-text">0</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="diff-btn" type="button" class="px-3 py-1.5 rounded-full bg-indigo-900/90 border border-cyan-400/75 text-[11px] font-black text-cyan-200 shadow-[0_0_8px_rgba(34,211,238,0.3)] active:scale-95">
+          ふつう ▾
+        </button>
+        <button id="mute-btn" type="button" class="icon-circle-btn" aria-label="音量切り替え">🔊</button>
+      </div>
+    </header>
+
+    <!-- Target Expression Panel -->
+    <section id="target-panel" class="target-panel rounded-2xl py-2.5 px-3 flex flex-col items-center justify-center shrink-0">
+      <div class="w-full flex items-center justify-between text-[10px] font-extrabold mb-0.5">
+        <span id="stage-label" class="text-cyan-300">お題の積をつくろう</span>
+        <span class="text-fuchsia-200 math-text">消去: <span id="hud-cleared" class="text-white">0</span></span>
+      </div>
+      <div id="target-expr" class="text-[1.78rem] leading-tight font-black text-white tracking-wide math-text drop-shadow-[0_2px_8px_rgba(56,189,248,0.45)]">
+        x² + 5x + 6
+      </div>
+      <div id="last-cleared" class="text-[11px] font-extrabold text-emerald-300 h-4 leading-4 opacity-0 transition-opacity duration-200 math-text">
+        (x+2)(x+3)
+      </div>
+    </section>
+
+    <!-- 4x4 Board -->
+    <main class="board-stage">
+      <div id="board-wrap">
+        <div class="grid-bg" id="grid-bg"></div>
+        <div class="tile-layer" id="tile-layer"></div>
+        <div class="fx-layer" id="fx-layer"></div>
+      </div>
+    </main>
+
+    <!-- Bottom Item Bar -->
+    <footer class="w-full shrink-0 flex flex-col items-center gap-1">
+      <div id="hint-bar" class="text-[11px] font-extrabold text-indigo-200 h-4 text-center">
+        画面のどこでもスワイプ / 矢印キーでスライド
+      </div>
+      <div class="flex items-center justify-center gap-10">
+        <div class="hex-wrap">
+          <button id="btn-shuffle" type="button" class="hex-btn" aria-label="シャッフル">
+            <div class="hex-outer hex-shuffle">
+              <div class="hex-inner">
+                <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="16 3 21 3 21 8"></polyline>
+                  <line x1="4" y1="20" x2="21" y2="3"></line>
+                  <polyline points="21 16 21 21 16 21"></polyline>
+                  <line x1="15" y1="15" x2="21" y2="21"></line>
+                  <line x1="4" y1="4" x2="9" y2="9"></line>
+                </svg>
+              </div>
+            </div>
+            <span id="badge-shuffle" class="hex-badge math-text">1</span>
+          </button>
+          <span class="text-[11px] font-black text-cyan-200">シャッフル</span>
+        </div>
+
+        <div class="hex-wrap">
+          <button id="btn-delete" type="button" class="hex-btn" aria-label="1つ消す">
+            <div id="hex-delete-outer" class="hex-outer hex-delete">
+              <div class="hex-inner">
+                <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="4" y="4" width="16" height="16" rx="3"></rect>
+                  <line x1="9" y1="9" x2="15" y2="15"></line>
+                  <line x1="15" y1="9" x2="9" y2="15"></line>
+                </svg>
+              </div>
+            </div>
+            <span id="badge-delete" class="hex-badge math-text">1</span>
+          </button>
+          <span class="text-[11px] font-black text-pink-200">1つ消す</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Title Screen Overlay -->
+  <div id="title-screen" class="overlay-screen">
+    <!-- Animated Cosmic Background -->
+    <div class="title-bg-layer" aria-hidden="true">
+      <div class="title-nebula cyan"></div>
+      <div class="title-nebula magenta"></div>
+      <div class="title-hex-halo"></div>
+
+      <!-- Drifting Starlight Particles -->
+      <span class="title-star" style="left:8%;width:3px;height:3px;animation-duration:9s;animation-delay:-1s;"></span>
+      <span class="title-star" style="left:22%;width:4px;height:4px;animation-duration:12s;animation-delay:-4s;"></span>
+      <span class="title-star" style="left:38%;width:2px;height:2px;animation-duration:8s;animation-delay:-2s;"></span>
+      <span class="title-star" style="left:55%;width:3px;height:3px;animation-duration:11s;animation-delay:-7s;"></span>
+      <span class="title-star" style="left:71%;width:4px;height:4px;animation-duration:10s;animation-delay:-3s;"></span>
+      <span class="title-star" style="left:86%;width:3px;height:3px;animation-duration:13s;animation-delay:-6s;"></span>
+      <span class="title-star" style="left:94%;width:2px;height:2px;animation-duration:7.5s;animation-delay:-5s;"></span>
+
+      <!-- Floating Translucent Mini Factor Blocks -->
+      <div class="title-float-tile tile-pos-1 math-text" style="top:11%;left:6%;--rot:-12deg;animation-duration:5.5s;">(x+2)</div>
+      <div class="title-float-tile tile-neg-1 math-text" style="top:16%;right:6%;--rot:11deg;animation-duration:6.2s;animation-delay:-1.5s;">(x-3)</div>
+      <div class="title-float-tile tile-pos-2 math-text" style="bottom:14%;left:5%;--rot:9deg;animation-duration:6.8s;animation-delay:-2.5s;">(x+5)</div>
+      <div class="title-float-tile tile-zero math-text" style="bottom:10%;right:7%;--rot:-10deg;animation-duration:5.8s;animation-delay:-0.8s;">x²</div>
+    </div>
+
+    <!-- Foreground Title & Difficulty Selector -->
+    <div class="title-content">
+      <div class="title-logo-wrap mb-3">
+        <h1 class="title-logo-main">因数分解 2048</h1>
+        <div class="title-logo-sub">FACTORIZATION SLIDE PUZZLE</div>
+      </div>
+
+      <div class="target-panel w-full rounded-3xl p-4 flex flex-col items-center text-center shadow-[0_14px_34px_rgba(0,0,0,0.55)]">
+        <p class="text-[11px] font-bold text-indigo-200 mb-3 leading-relaxed">
+          スライドしてお題のペアをぶつけよう！<br />
+          ✨光るブロックを消すとアイテム追加
+        </p>
+
+        <div class="w-full flex flex-col gap-2.5">
+          <button type="button" data-diff="easy" class="diff-start-btn w-full rounded-2xl px-4 py-3 bg-gradient-to-r from-emerald-500 to-teal-600 border-2 border-emerald-200 text-white flex items-center justify-between shadow-[0_4px_0_#065f46,0_0_14px_rgba(16,185,129,0.35)] active:translate-y-0.5">
+            <div class="text-left">
+              <div class="text-base font-black leading-tight">やさしい</div>
+              <div class="text-[10px] font-bold text-emerald-100">1〜5・基本の符号つき・4回でヒント</div>
+            </div>
+            <div class="text-right">
+              <div class="text-[9px] font-bold text-emerald-100">BEST</div>
+              <div id="best-easy" class="text-sm font-black text-yellow-200 math-text">0</div>
+            </div>
+          </button>
+
+          <button type="button" data-diff="normal" class="diff-start-btn w-full rounded-2xl px-4 py-3 bg-gradient-to-r from-sky-500 to-indigo-600 border-2 border-cyan-200 text-white flex items-center justify-between shadow-[0_4px_0_#1e3a8a,0_0_14px_rgba(56,189,248,0.35)] active:translate-y-0.5">
+            <div class="text-left">
+              <div class="text-base font-black leading-tight">ふつう</div>
+              <div class="text-[10px] font-bold text-sky-100">符号/2乗/和と差 (1〜5)・5回でヒント</div>
+            </div>
+            <div class="text-right">
+              <div class="text-[9px] font-bold text-sky-100">BEST</div>
+              <div id="best-normal" class="text-sm font-black text-yellow-200 math-text">0</div>
+            </div>
+          </button>
+
+          <button type="button" data-diff="hard" class="diff-start-btn w-full rounded-2xl px-4 py-3 bg-gradient-to-r from-fuchsia-500 to-rose-600 border-2 border-pink-200 text-white flex items-center justify-between shadow-[0_4px_0_#881337,0_0_14px_rgba(244,114,182,0.35)] active:translate-y-0.5">
+            <div class="text-left">
+              <div class="text-base font-black leading-tight">むずかしい</div>
+              <div class="text-[10px] font-bold text-pink-100">大きめ (1〜7)・スコア×1.5・7回でヒント</div>
+            </div>
+            <div class="text-right">
+              <div class="text-[9px] font-bold text-pink-100">BEST</div>
+              <div id="best-hard" class="text-sm font-black text-yellow-200 math-text">0</div>
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Over Overlay -->
+  <div id="gameover-screen" class="overlay-screen hidden">
+    <div class="target-panel max-w-[320px] rounded-3xl p-6 flex flex-col items-center text-center">
+      <div class="text-xs font-black tracking-widest text-rose-300 mb-1">GAME OVER</div>
+      <h2 class="text-2xl font-black text-white mb-2">おしまい！</h2>
+      <div id="go-new-best" class="hidden mb-2 px-3 py-0.5 rounded-full bg-yellow-400/20 border border-yellow-300 text-yellow-300 text-xs font-black">
+        🏆 NEW BEST!
+      </div>
+      <div class="w-full grid grid-cols-2 gap-2.5 my-3">
+        <div class="rounded-2xl bg-indigo-950/80 border border-cyan-400/40 py-2.5">
+          <div class="text-[10px] font-bold text-cyan-200">スコア</div>
+          <div id="go-score" class="text-xl font-black text-white math-text">0</div>
+        </div>
+        <div class="rounded-2xl bg-indigo-950/80 border border-fuchsia-400/40 py-2.5">
+          <div class="text-[10px] font-bold text-fuchsia-200">消去数</div>
+          <div id="go-cleared" class="text-xl font-black text-white math-text">0</div>
+        </div>
+      </div>
+      <button id="btn-retry" type="button" class="w-full py-3 rounded-2xl bg-gradient-to-r from-cyan-400 to-blue-600 border-2 border-cyan-200 text-white text-base font-black shadow-[0_4px_0_#1e3a8a] active:translate-y-0.5 mb-2">
+        もう一度あそぶ
+      </button>
+      <button id="btn-title" type="button" class="w-full py-2.5 rounded-2xl bg-indigo-900/90 border border-indigo-400/60 text-indigo-100 text-sm font-black active:scale-95">
+        難易度選択にもどる
+      </button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const SIZE = 4;
+      const INITIAL_BLOCK_COUNT = 5;
+
+      const DIFFICULTIES = {
+        easy: {
+          label: 'やさしい',
+          maxNum: 5,
+          hintSlides: 4,
+          scoreMult: 1.0,
+          itemChance: 0.18,
+          bestKey: 'factor2048_best_easy'
+        },
+        normal: {
+          label: 'ふつう',
+          maxNum: 5,
+          hintSlides: 5,
+          scoreMult: 1.0,
+          itemChance: 0.18,
+          bestKey: 'factor2048_best_normal'
+        },
+        hard: {
+          label: 'むずかしい',
+          maxNum: 7,
+          hintSlides: 7,
+          scoreMult: 1.5,
+          itemChance: 0.28,
+          bestKey: 'factor2048_best_hard'
+        }
+      };
+
+      // =========================================================================
+      // Web Audio API Synthesized Sound Effects
+      // =========================================================================
+      const sound = {
+        ctx: null,
+        muted: false,
+        init() {
+          if (!this.ctx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) this.ctx = new Ctx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+        },
+        toggle() {
+          this.muted = !this.muted;
+          return this.muted;
+        },
+        tone(freq, dur, type = 'sine', vol = 0.08, delay = 0, freqEnd = null) {
+          if (this.muted || !this.ctx) return;
+          const now = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          if (freqEnd !== null) {
+            osc.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), now + dur);
+          }
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(vol, now + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + dur + 0.02);
+        },
+        slide() { this.tone(240, 0.06, 'triangle', 0.05, 0, 150); },
+        merge(combo) {
+          const base = 523.25 + Math.min(combo, 6) * 35;
+          this.tone(base, 0.14, 'triangle', 0.11, 0);
+          this.tone(base * 1.25, 0.18, 'sine', 0.10, 0.06);
+          this.tone(base * 1.5, 0.24, 'sine', 0.09, 0.12);
+        },
+        itemGet() {
+          this.tone(784, 0.12, 'sine', 0.11, 0);
+          this.tone(1046.5, 0.14, 'sine', 0.11, 0.07);
+          this.tone(1318.5, 0.22, 'triangle', 0.12, 0.14);
+        },
+        shuffle() {
+          this.tone(360, 0.06, 'triangle', 0.07, 0);
+          this.tone(480, 0.06, 'triangle', 0.07, 0.05);
+          this.tone(620, 0.08, 'triangle', 0.08, 0.10);
+        },
+        del() { this.tone(420, 0.14, 'sawtooth', 0.06, 0, 110); },
+        allClear() {
+          this.tone(523.25, 0.14, 'triangle', 0.12, 0);
+          this.tone(659.25, 0.14, 'triangle', 0.12, 0.08);
+          this.tone(783.99, 0.16, 'triangle', 0.13, 0.16);
+          this.tone(1046.5, 0.28, 'sine', 0.14, 0.24);
+          this.tone(1318.5, 0.34, 'sine', 0.12, 0.34);
+        },
+        gameOver() {
+          this.tone(330, 0.22, 'sawtooth', 0.06, 0, 260);
+          this.tone(247, 0.32, 'sawtooth', 0.06, 0.18, 160);
+        }
+      };
+
+      // =========================================================================
+      // Helpers & Math Formatting (No '×' symbol)
+      // =========================================================================
+      const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+      function getBest(diff) {
+        try {
+          return Number(localStorage.getItem(DIFFICULTIES[diff].bestKey) || 0);
+        } catch {
+          return 0;
+        }
+      }
+
+      function saveBest(diff, val) {
+        try {
+          localStorage.setItem(DIFFICULTIES[diff].bestKey, String(val));
+        } catch {}
+      }
+
+      function formatFactor(v) {
+        if (v === 0) return 'x';
+        return v > 0 ? `(x+${v})` : `(x${v})`;
+      }
+
+      function formatExpanded(a, b) {
+        const sum = a + b;
+        const prod = a * b;
+        let s = 'x²';
+        if (sum === 1) s += ' + x';
+        else if (sum === -1) s += ' - x';
+        else if (sum > 0) s += ` + ${sum}x`;
+        else if (sum < 0) s += ` - ${Math.abs(sum)}x`;
+        if (prod > 0) s += ` + ${prod}`;
+        else if (prod < 0) s += ` - ${Math.abs(prod)}`;
+        return s;
+      }
+
+      function formatFactored(a, b) {
+        if (a === b) return `${formatFactor(a)}²`;
+        if (a === 0) return `x${formatFactor(b)}`;
+        if (b === 0) return `x${formatFactor(a)}`;
+        return `${formatFactor(a)}${formatFactor(b)}`;
+      }
+
+      function tileClass(v) {
+        if (v === 0) return 'tile-zero';
+        if (v > 0) return Math.abs(v) <= 2 ? 'tile-pos-1' : 'tile-pos-2';
+        return Math.abs(v) <= 2 ? 'tile-neg-1' : 'tile-neg-2';
+      }
+
+      function particleColor(v) {
+        if (v === 0) return '#38bdf8';
+        if (v > 0) return Math.abs(v) <= 2 ? '#fde047' : '#fb923c';
+        return Math.abs(v) <= 2 ? '#f87171' : '#e879f9';
+      }
+
+      // Percentage position helpers inside .tile-layer and .fx-layer
+      // Tile width/height is calc(25% - 6px), gap is 8px
+      function cellLeftCSS(c) {
+        return `calc(${c} * 25% + ${c * 2}px)`;
+      }
+      function cellTopCSS(r) {
+        return `calc(${r} * 25% + ${r * 2}px)`;
+      }
+
+      // =========================================================================
+      // State & DOM References
+      // =========================================================================
+      let tileSeq = 1;
+      const state = {
+        difficulty: 'normal',
+        started: false,
+        board: [],
+        score: 0,
+        best: 0,
+        newBest: false,
+        cleared: 0,
+        combo: 0,
+        slidesSinceClear: 0,
+        target: { a: 2, b: 3 },
+        animating: false,
+        gameOver: false,
+        items: { shuffle: 1, delete: 1 },
+        deleteMode: false
+      };
+
+      const el = {
+        boardWrap: document.getElementById('board-wrap'),
+        gridBg: document.getElementById('grid-bg'),
+        tileLayer: document.getElementById('tile-layer'),
+        fxLayer: document.getElementById('fx-layer'),
+        targetPanel: document.getElementById('target-panel'),
+        targetExpr: document.getElementById('target-expr'),
+        stageLabel: document.getElementById('stage-label'),
+        lastCleared: document.getElementById('last-cleared'),
+        hudScore: document.getElementById('hud-score'),
+        hudBest: document.getElementById('hud-best'),
+        hudCleared: document.getElementById('hud-cleared'),
+        diffBtn: document.getElementById('diff-btn'),
+        muteBtn: document.getElementById('mute-btn'),
+        hintBar: document.getElementById('hint-bar'),
+        btnShuffle: document.getElementById('btn-shuffle'),
+        btnDelete: document.getElementById('btn-delete'),
+        hexDeleteOuter: document.getElementById('hex-delete-outer'),
+        badgeShuffle: document.getElementById('badge-shuffle'),
+        badgeDelete: document.getElementById('badge-delete'),
+        titleScreen: document.getElementById('title-screen'),
+        bestEasy: document.getElementById('best-easy'),
+        bestNormal: document.getElementById('best-normal'),
+        bestHard: document.getElementById('best-hard'),
+        gameoverScreen: document.getElementById('gameover-screen'),
+        goNewBest: document.getElementById('go-new-best'),
+        goScore: document.getElementById('go-score'),
+        goCleared: document.getElementById('go-cleared'),
+        btnRetry: document.getElementById('btn-retry'),
+        btnTitle: document.getElementById('btn-title')
+      };
+
+      // =========================================================================
+      // Rendering & Exact Percentage-Centered Effects
+      // =========================================================================
+      function buildGrid() {
+        el.gridBg.innerHTML = '';
+        for (let i = 0; i < SIZE * SIZE; i++) {
+          const slot = document.createElement('div');
+          slot.className = 'grid-slot';
+          el.gridBg.appendChild(slot);
+        }
+      }
+
+      function placeTile(node, r, c) {
+        node.style.left = cellLeftCSS(c);
+        node.style.top = cellTopCSS(r);
+      }
+
+      function createTileElement(tile, r, c) {
+        const node = document.createElement('div');
+        node.className = `tile ${tileClass(tile.val)}${tile.glowing ? ' tile-glow' : ''} tile-spawn`;
+        node.dataset.id = String(tile.id);
+
+        const dot = document.createElement('span');
+        dot.className = 'tile-dot';
+
+        const label = document.createElement('span');
+        label.className = 'tile-label math-text';
+        label.textContent = formatFactor(tile.val);
+
+        node.appendChild(dot);
+        node.appendChild(label);
+        node.addEventListener('click', () => onTileTap(tile));
+
+        tile.el = node;
+        placeTile(node, r, c);
+        el.tileLayer.appendChild(node);
+      }
+
+      /**
+       * Exact percentage-based effects centered at (row, col):
+       * left: ((col + 0.5) * 25)%, top: ((row + 0.5) * 25)%
+       */
+      function spawnBurstAt(row, col, color) {
+        const leftPct = `${(col + 0.5) * 25}%`;
+        const topPct = `${(row + 0.5) * 25}%`;
+
+        // Shockwave ring
+        const ring = document.createElement('div');
+        ring.className = 'fx-ring';
+        ring.style.left = leftPct;
+        ring.style.top = topPct;
+        ring.style.borderColor = color;
+        ring.style.boxShadow = `0 0 14px ${color}, inset 0 0 10px ${color}`;
+        el.fxLayer.appendChild(ring);
+        setTimeout(() => ring.remove(), 440);
+
+        // Particles
+        for (let i = 0; i < 12; i++) {
+          const p = document.createElement('div');
+          p.className = 'fx-particle';
+          p.style.left = leftPct;
+          p.style.top = topPct;
+          p.style.backgroundColor = color;
+          p.style.boxShadow = `0 0 8px ${color}`;
+          const angle = (Math.PI * 2 * i) / 12 + (Math.random() - 0.5) * 0.35;
+          const dist = 34 + Math.random() * 44;
+          p.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
+          p.style.setProperty('--dy', `${Math.sin(angle) * dist}px`);
+          el.fxLayer.appendChild(p);
+          setTimeout(() => p.remove(), 540);
+        }
+      }
+
+      function spawnScorePop(row, col, text, colorClass = 'text-yellow-300') {
+        const pop = document.createElement('div');
+        pop.className = `fx-pop ${colorClass}`;
+        pop.textContent = text;
+        pop.style.left = `${(col + 0.5) * 25}%`;
+        pop.style.top = `${(row + 0.5) * 25}%`;
+        el.fxLayer.appendChild(pop);
+        setTimeout(() => pop.remove(), 920);
+      }
+
+      function spawnAllClearBanner(bonusPts) {
+        const banner = document.createElement('div');
+        banner.className = 'fx-all-clear math-text';
+        banner.textContent = `ALL CLEAR! +${bonusPts}`;
+        el.fxLayer.appendChild(banner);
+        setTimeout(() => banner.remove(), 1350);
+      }
+
+      function updateHUD() {
+        el.hudScore.textContent = String(state.score);
+        el.hudBest.textContent = String(state.best);
+        el.hudCleared.textContent = String(state.cleared);
+        el.diffBtn.textContent = `${DIFFICULTIES[state.difficulty].label} ▾`;
+      }
+
+      function updateTargetUI() {
+        el.targetExpr.textContent = formatExpanded(state.target.a, state.target.b);
+      }
+
+      function updateItemUI() {
+        el.badgeShuffle.textContent = String(state.items.shuffle);
+        el.badgeDelete.textContent = String(state.items.delete);
+        el.btnShuffle.disabled = state.items.shuffle <= 0;
+        el.btnDelete.disabled = state.items.delete <= 0;
+
+        if (state.deleteMode) {
+          el.boardWrap.classList.add('delete-mode');
+          el.hexDeleteOuter.classList.add('active');
+          el.hintBar.textContent = '消したいブロックをタップ！（もう一度押すとキャンセル）';
+          el.hintBar.className = 'text-[11px] font-black text-rose-300 h-4 text-center';
+        } else {
+          el.boardWrap.classList.remove('delete-mode');
+          el.hexDeleteOuter.classList.remove('active');
+          el.hintBar.textContent = '画面のどこでもスワイプ / 矢印キーでスライド';
+          el.hintBar.className = 'text-[11px] font-extrabold text-indigo-200 h-4 text-center';
+        }
+      }
+
+      function refreshTitleBests() {
+        el.bestEasy.textContent = String(getBest('easy'));
+        el.bestNormal.textContent = String(getBest('normal'));
+        el.bestHard.textContent = String(getBest('hard'));
+      }
+
+      function clearHints() {
+        document.querySelectorAll('.tile-hint').forEach(n => n.classList.remove('tile-hint'));
+      }
+
+      function updateHints() {
+        clearHints();
+        if (!state.started || state.gameOver || !state.target) return;
+        const cfg = DIFFICULTIES[state.difficulty];
+        if (state.slidesSinceClear < cfg.hintSlides) return;
+
+        const tiles = [];
+        for (let r = 0; r < SIZE; r++) {
+          for (let c = 0; c < SIZE; c++) {
+            if (state.board[r][c]) tiles.push(state.board[r][c]);
+          }
+        }
+        const { a, b } = state.target;
+        let t1 = null, t2 = null;
+        if (a === b) {
+          const same = tiles.filter(t => t.val === a);
+          if (same.length >= 2) { t1 = same[0]; t2 = same[1]; }
+        } else {
+          t1 = tiles.find(t => t.val === a) || null;
+          t2 = tiles.find(t => t.val === b) || null;
+        }
+        if (t1 && t2) {
+          t1.el?.classList.add('tile-hint');
+          t2.el?.classList.add('tile-hint');
+        }
+      }
+
+      // =========================================================================
+      // Target Generation & Anti-Softlock Spawning
+      // =========================================================================
+      function getBoardValues() {
+        const vals = [];
+        for (let r = 0; r < SIZE; r++) {
+          for (let c = 0; c < SIZE; c++) {
+            if (state.board[r][c]) vals.push(state.board[r][c].val);
+          }
+        }
+        return vals;
+      }
+
+      function getBoardCount() {
+        let count = 0;
+        for (let r = 0; r < SIZE; r++) {
+          for (let c = 0; c < SIZE; c++) {
+            if (state.board[r][c]) count++;
+          }
+        }
+        return count;
+      }
+
+      function getEmptyCells() {
+        const list = [];
+        for (let r = 0; r < SIZE; r++) {
+          for (let c = 0; c < SIZE; c++) {
+            if (!state.board[r][c]) list.push({ r, c });
+          }
+        }
+        return list;
+      }
+
+      function getMissingFactors(target) {
+        const counts = new Map();
+        for (const v of getBoardValues()) counts.set(v, (counts.get(v) || 0) + 1);
+        const missing = [];
+        for (const f of [target.a, target.b]) {
+          const cur = counts.get(f) || 0;
+          if (cur > 0) counts.set(f, cur - 1);
+          else missing.push(f);
+        }
+        return missing;
+      }
+
+      function generateTarget() {
+        const vals = getBoardValues();
+        const diff = state.difficulty;
+        const cfg = DIFFICULTIES[diff];
+        let a = 1, b = 2;
+
+        if (diff === 'easy') {
+          el.stageLabel.textContent = 'やさしい・基本';
+          const posPool = [1, 2, 3, 4, 5];
+          const signedPool = [];
+          for (let n = 1; n <= cfg.maxNum; n++) signedPool.push(n, -n);
+          const roll = Math.random();
+
+          if (roll < 0.50) {
+            // 約50%: すべて正の基本問題 (x+a)(x+b)
+            const boardPos = vals.filter(v => v > 0 && v <= cfg.maxNum);
+            a = boardPos.length > 0 ? pick(boardPos) : pick(posPool);
+            b = boardPos.length > 1 ? pick(boardPos) : pick(posPool.filter(v => v !== a));
+          } else if (roll < 0.68) {
+            // 基本的な2乗 (x+k)² または (x-k)²
+            const k = pick([1, 2, 3, 4, 5, -1, -2, -3, -4]);
+            a = k; b = k;
+          } else if (roll < 0.84) {
+            // 両方マイナス: x² - bx + c
+            const negPool = [-1, -2, -3, -4, -5];
+            a = pick(negPool);
+            b = pick(negPool.filter(v => v !== a));
+          } else {
+            // 符号違い: x² ± bx - c
+            a = pick(posPool);
+            b = pick([-1, -2, -3, -4, -5].filter(v => v !== -a));
+          }
+        } else if (diff === 'normal') {
+          el.stageLabel.textContent = 'ふつう・混合';
+          const pool = [];
+          for (let n = 1; n <= cfg.maxNum; n++) pool.push(n, -n);
+          const roll = Math.random();
+          if (roll < 0.25) {
+            const k = pick([2, 3, 4, 5]);
+            a = k; b = -k;
+          } else if (roll < 0.45) {
+            const k = pick([2, 3, 4, -2, -3, -4]);
+            a = k; b = k;
+          } else {
+            const cands = vals.filter(v => v !== 0 && Math.abs(v) <= cfg.maxNum);
+            a = cands.length > 0 ? pick(cands) : pick(pool);
+            b = pick(pool.filter(v => v !== -a));
+          }
+        } else {
+          el.stageLabel.textContent = 'むずかしい・応用';
+          const pool = [];
+          for (let n = 1; n <= cfg.maxNum; n++) pool.push(n, -n);
+          const roll = Math.random();
+          if (roll < 0.24) {
+            const k = pick([3, 4, 5, 6, 7]);
+            a = k; b = -k;
+          } else if (roll < 0.44) {
+            const k = pick([3, 4, 5, -3, -4, -5]);
+            a = k; b = k;
+          } else if (roll < 0.56) {
+            a = 0;
+            b = pick(pool);
+          } else {
+            const cands = vals.filter(v => Math.abs(v) <= cfg.maxNum);
+            a = cands.length > 0 ? pick(cands) : pick(pool);
+            b = pick(pool);
+          }
+        }
+        return { a, b };
+      }
+
+      function spawnTile() {
+        const empties = getEmptyCells();
+        if (empties.length === 0) return;
+        const { r, c } = pick(empties);
+        const cfg = DIFFICULTIES[state.difficulty];
+
+        const missing = state.target ? getMissingFactors(state.target) : [];
+        let val;
+        if (missing.length > 0) {
+          val = missing[0];
+        } else {
+          const pool = [];
+          if (state.difficulty === 'easy') {
+            for (let n = 1; n <= cfg.maxNum; n++) pool.push(n, -n);
+          } else {
+            for (let n = 1; n <= cfg.maxNum; n++) pool.push(n, -n);
+            if (state.difficulty === 'hard') pool.push(0);
+          }
+          val = pick(pool);
+        }
+
+        // Max 1 glowing item-drop block on board at any time
+        const hasGlow = state.board.some(row => row.some(cell => cell && cell.glowing));
+        const glowing = !hasGlow && Math.random() < cfg.itemChance;
+
+        const tile = { id: tileSeq++, val, glowing, el: null };
+        state.board[r][c] = tile;
+        createTileElement(tile, r, c);
+      }
+
+      function spawnBatch(count) {
+        for (let i = 0; i < count; i++) {
+          spawnTile();
+        }
+      }
+
+      function handleAllClear() {
+        const bonus = Math.round(500 * DIFFICULTIES[state.difficulty].scoreMult);
+        state.score += bonus;
+        if (state.score > state.best) {
+          state.best = state.score;
+          state.newBest = true;
+          saveBest(state.difficulty, state.best);
+        }
+        sound.allClear();
+        spawnAllClearBanner(bonus);
+        spawnBurstAt(1.5, 1.5, '#fde047');
+        spawnBurstAt(1.5, 1.5, '#38bdf8');
+        updateHUD();
+        state.target = generateTarget();
+        updateTargetUI();
+        spawnBatch(INITIAL_BLOCK_COUNT);
+      }
+
+      function matchesTarget(v1, v2) {
+        const { a, b } = state.target;
+        return (v1 === a && v2 === b) || (v1 === b && v2 === a);
+      }
+
+      // =========================================================================
+      // Items (Shuffle & Delete)
+      // =========================================================================
+      function grantRandomItem(row, col) {
+        sound.itemGet();
+        if (Math.random() < 0.5) {
+          state.items.shuffle++;
+          spawnScorePop(row, col, '✨ シャッフル +1!', 'text-cyan-300');
+        } else {
+          state.items.delete++;
+          spawnScorePop(row, col, '✨ 1つ消す +1!', 'text-pink-300');
+        }
+        updateItemUI();
+      }
+
+      function useShuffle() {
+        if (!state.started || state.gameOver || state.animating || state.items.shuffle <= 0) return;
+        state.deleteMode = false;
+        const tiles = [];
+        for (let r = 0; r < SIZE; r++) {
+          for (let c = 0; c < SIZE; c++) {
+            if (state.board[r][c]) {
+              tiles.push(state.board[r][c]);
+              state.board[r][c] = null;
+            }
+          }
+        }
+        if (tiles.length < 2) return;
+
+        const coords = [];
+        for (let r = 0; r < SIZE; r++) {
+          for (let c = 0; c < SIZE; c++) coords.push({ r, c });
+        }
+        for (let i = coords.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [coords[i], coords[j]] = [coords[j], coords[i]];
+        }
+        tiles.forEach((tile, idx) => {
+          const { r, c } = coords[idx];
+          state.board[r][c] = tile;
+          if (tile.el) placeTile(tile.el, r, c);
+        });
+
+        state.items.shuffle--;
+        sound.shuffle();
+        spawnScorePop(1.5, 1.5, 'シャッフル！', 'text-cyan-300');
+        updateItemUI();
+        updateHints();
+      }
+
+      function toggleDeleteMode() {
+        if (!state.started || state.gameOver || state.animating || state.items.delete <= 0) return;
+        state.deleteMode = !state.deleteMode;
+        updateItemUI();
+      }
+
+      function onTileTap(tile) {
+        if (!state.started || state.gameOver || state.animating || !state.deleteMode) return;
+        let fr = -1, fc = -1;
+        for (let r = 0; r < SIZE; r++) {
+          for (let c = 0; c < SIZE; c++) {
+            if (state.board[r][c] === tile) { fr = r; fc = c; }
+          }
+        }
+        if (fr === -1) return;
+
+        state.board[fr][fc] = null;
+        state.items.delete--;
+        state.deleteMode = false;
+        sound.del();
+        spawnBurstAt(fr, fc, '#fb7185');
+        spawnScorePop(fr, fc, '削除！', 'text-rose-300');
+        tile.el?.remove();
+        updateItemUI();
+        if (getBoardCount() === 0) {
+          handleAllClear();
+        }
+        updateHints();
+      }
+
+      // =========================================================================
+      // Slide & Merge Core Logic
+      // =========================================================================
+      function canMove() {
+        if (getEmptyCells().length > 0) return true;
+        for (let r = 0; r < SIZE; r++) {
+          for (let c = 0; c < SIZE; c++) {
+            const cur = state.board[r][c];
+            if (!cur) continue;
+            if (r + 1 < SIZE && state.board[r + 1][c] && matchesTarget(cur.val, state.board[r + 1][c].val)) return true;
+            if (c + 1 < SIZE && state.board[r][c + 1] && matchesTarget(cur.val, state.board[r][c + 1].val)) return true;
+          }
+        }
+        return false;
+      }
+
+      function checkGameOver() {
+        if (!canMove()) {
+          state.gameOver = true;
+          state.deleteMode = false;
+          clearHints();
+          sound.gameOver();
+          el.goScore.textContent = String(state.score);
+          el.goCleared.textContent = String(state.cleared);
+          el.goNewBest.classList.toggle('hidden', !state.newBest);
+          el.gameoverScreen.classList.remove('hidden');
+        }
+      }
+
+      function slide(dir) {
+        if (!state.started || state.gameOver || state.animating || state.deleteMode) return;
+        sound.init();
+
+        const isHoriz = dir === 'left' || dir === 'right';
+        const isRev = dir === 'right' || dir === 'down';
+        let moved = false;
+        const merges = []; // Exact (row, col) recorded BEFORE mutating board
+
+        for (let i = 0; i < SIZE; i++) {
+          const line = [];
+          for (let j = 0; j < SIZE; j++) {
+            const r = isHoriz ? i : (isRev ? SIZE - 1 - j : j);
+            const c = isHoriz ? (isRev ? SIZE - 1 - j : j) : i;
+            if (state.board[r][c]) line.push(state.board[r][c]);
+          }
+
+          const newLine = [];
+          let idx = 0;
+          while (idx < line.length) {
+            if (idx + 1 < line.length && matchesTarget(line[idx].val, line[idx + 1].val)) {
+              const slotIndex = newLine.length;
+              const mergeRow = isHoriz ? i : (isRev ? SIZE - 1 - slotIndex : slotIndex);
+              const mergeCol = isHoriz ? (isRev ? SIZE - 1 - slotIndex : slotIndex) : i;
+              merges.push({
+                t1: line[idx],
+                t2: line[idx + 1],
+                row: mergeRow,
+                col: mergeCol
+              });
+              newLine.push(null);
+              moved = true;
+              idx += 2;
+            } else {
+              newLine.push(line[idx]);
+              idx++;
+            }
+          }
+
+          const compact = newLine.filter(Boolean);
+          for (let j = 0; j < SIZE; j++) {
+            const r = isHoriz ? i : (isRev ? SIZE - 1 - j : j);
+            const c = isHoriz ? (isRev ? SIZE - 1 - j : j) : i;
+            const nextTile = compact[j] || null;
+            if (state.board[r][c] !== nextTile) moved = true;
+            state.board[r][c] = nextTile;
+            if (nextTile && nextTile.el) placeTile(nextTile.el, r, c);
+          }
+        }
+
+        // Slide merged tiles to their exact merge cell visually
+        for (const m of merges) {
+          if (m.t1.el) placeTile(m.t1.el, m.row, m.col);
+          if (m.t2.el) placeTile(m.t2.el, m.row, m.col);
+        }
+
+        if (!moved) return;
+        state.animating = true;
+        sound.slide();
+
+        if (merges.length > 0) {
+          const count = merges.length;
+          state.combo += count;
+          state.cleared += count;
+          state.slidesSinceClear = 0;
+          clearHints();
+
+          const rawPts = count * 100 + (count > 1 ? count * 80 : 0) + Math.min(state.combo * 10, 100);
+          const pts = Math.round(rawPts * DIFFICULTIES[state.difficulty].scoreMult);
+          state.score += pts;
+
+          if (state.score > state.best) {
+            state.best = state.score;
+            state.newBest = true;
+            saveBest(state.difficulty, state.best);
+          }
+
+          const factoredLabel = formatFactored(state.target.a, state.target.b);
+          sound.merge(state.combo);
+
+          setTimeout(() => {
+            let glowHit = false;
+            merges.forEach(m => {
+              if (m.t1.glowing || m.t2.glowing) glowHit = true;
+              spawnBurstAt(m.row, m.col, particleColor(m.t1.val));
+              m.t1.el?.classList.add('tile-merging');
+              m.t2.el?.classList.add('tile-merging');
+              setTimeout(() => {
+                m.t1.el?.remove();
+                m.t2.el?.remove();
+              }, 240);
+            });
+
+            const first = merges[0];
+            if (glowHit) {
+              grantRandomItem(first.row, first.col);
+            } else {
+              spawnScorePop(
+                first.row,
+                first.col,
+                count > 1 ? `${count}ペア同時! +${pts}` : `+${pts}`,
+                'text-yellow-300'
+              );
+            }
+
+            el.lastCleared.textContent = factoredLabel;
+            el.lastCleared.classList.remove('opacity-0');
+            el.targetPanel.classList.remove('target-flash');
+            void el.targetPanel.offsetWidth;
+            el.targetPanel.classList.add('target-flash');
+
+            updateHUD();
+            if (getBoardCount() === 0) {
+              handleAllClear();
+            } else {
+              state.target = generateTarget();
+              updateTargetUI();
+              spawnTile();
+            }
+            checkGameOver();
+            state.animating = false;
+          }, 135);
+        } else {
+          state.slidesSinceClear++;
+          setTimeout(() => {
+            spawnTile();
+            updateHints();
+            checkGameOver();
+            state.animating = false;
+          }, 135);
+        }
+      }
+
+      // =========================================================================
+      // Start / Navigation
+      // =========================================================================
+      function startGame(diffKey = state.difficulty) {
+        state.difficulty = DIFFICULTIES[diffKey] ? diffKey : 'normal';
+        state.started = true;
+        state.board = Array.from({ length: SIZE }, () => Array(SIZE).fill(null));
+        state.score = 0;
+        state.best = getBest(state.difficulty);
+        state.newBest = false;
+        state.cleared = 0;
+        state.combo = 0;
+        state.slidesSinceClear = 0;
+        state.animating = false;
+        state.gameOver = false;
+        state.items = { shuffle: 1, delete: 1 };
+        state.deleteMode = false;
+
+        el.tileLayer.innerHTML = '';
+        el.fxLayer.innerHTML = '';
+        el.titleScreen.classList.add('hidden');
+        el.gameoverScreen.classList.add('hidden');
+        el.lastCleared.classList.add('opacity-0');
+
+        buildGrid();
+        state.target = generateTarget();
+        updateTargetUI();
+        updateHUD();
+        updateItemUI();
+
+        spawnBatch(INITIAL_BLOCK_COUNT);
+      }
+
+      function showTitle() {
+        state.started = false;
+        state.deleteMode = false;
+        clearHints();
+        refreshTitleBests();
+        el.gameoverScreen.classList.add('hidden');
+        el.titleScreen.classList.remove('hidden');
+      }
+
+      // =========================================================================
+      // Controls: Keyboard + Full-Screen Swipe
+      // =========================================================================
+      window.addEventListener('keydown', (e) => {
+        if (!state.started || state.gameOver) return;
+        const map = {
+          ArrowUp: 'up', w: 'up', W: 'up',
+          ArrowDown: 'down', s: 'down', S: 'down',
+          ArrowLeft: 'left', a: 'left', A: 'left',
+          ArrowRight: 'right', d: 'right', D: 'right'
+        };
+        const dir = map[e.key];
+        if (dir) {
+          e.preventDefault();
+          slide(dir);
+        }
+      });
+
+      let startX = 0;
+      let startY = 0;
+      let swiping = false;
+
+      document.addEventListener('touchstart', (e) => {
+        if (!state.started || state.gameOver || state.deleteMode || e.touches.length !== 1) {
+          swiping = false;
+          return;
+        }
+        if (e.target.closest('button') || e.target.closest('.overlay-screen')) {
+          swiping = false;
+          return;
+        }
+        swiping = true;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+      }, { passive: true });
+
+      document.addEventListener('touchmove', (e) => {
+        if (swiping) e.preventDefault();
+      }, { passive: false });
+
+      document.addEventListener('touchend', (e) => {
+        if (!swiping || e.changedTouches.length !== 1) return;
+        swiping = false;
+        const dx = e.changedTouches[0].clientX - startX;
+        const dy = e.changedTouches[0].clientY - startY;
+        if (Math.abs(dx) < 24 && Math.abs(dy) < 24) return;
+        if (Math.abs(dx) > Math.abs(dy)) slide(dx > 0 ? 'right' : 'left');
+        else slide(dy > 0 ? 'down' : 'up');
+      }, { passive: true });
+
+      // Buttons
+      document.querySelectorAll('.diff-start-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          sound.init();
+          startGame(btn.dataset.diff);
+        });
+      });
+      el.diffBtn.addEventListener('click', () => { sound.init(); showTitle(); });
+      el.muteBtn.addEventListener('click', () => {
+        sound.init();
+        el.muteBtn.textContent = sound.toggle() ? '🔇' : '🔊';
+      });
+      el.btnShuffle.addEventListener('click', () => { sound.init(); useShuffle(); });
+      el.btnDelete.addEventListener('click', () => { sound.init(); toggleDeleteMode(); });
+      el.btnRetry.addEventListener('click', () => { sound.init(); startGame(state.difficulty); });
+      el.btnTitle.addEventListener('click', () => { sound.init(); showTitle(); });
+
+      window.addEventListener('load', () => {
+        buildGrid();
+        refreshTitleBests();
+      });
+    })();
+  </script>
+</body>
+</html>
